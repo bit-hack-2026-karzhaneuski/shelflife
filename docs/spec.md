@@ -5,6 +5,7 @@
 > **Repo + Presentation Deadline:** Tomorrow 11:30 | **Pitch (7 min):** Tomorrow 11:45  
 > **UI Language:** Polish (`lang="pl"`) everywhere  
 > **Status:** Approved by CEO (Checkpoint 1 complete)
+> **Delivery:** Checkpoint 2 approved. Import, publication and catalogue (Wave 1) run alongside matching, requests/email, Needs Board and inbox (Wave 2). Release each ticket when its own blockers merge: contract-only work can start now; pages requiring shared components wait for them, and E2E waits for the features it exercises. Live ticket map: [Brain state](https://github.com/bit-hack-2026-karzhaneuski/shelflife/issues/1).
 
 ---
 
