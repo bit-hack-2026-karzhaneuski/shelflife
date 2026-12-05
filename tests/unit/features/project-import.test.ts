@@ -43,13 +43,18 @@ it("sends the selected repo, permits retry, and returns the full draft", async (
   const fetch = vi
     .fn()
     .mockRejectedValueOnce(new TypeError())
+    .mockResolvedValueOnce(new Response(null, { status: 500 }))
     .mockResolvedValue(Response.json(data));
   vi.stubGlobal("fetch", fetch);
-  await expect(generateProjectCard(repo.fullName)).resolves.toEqual({ status: "error" });
-  await expect(generateProjectCard(repo.fullName)).resolves.toEqual({ status: "success", data });
+  const { signal } = new AbortController();
+  const generate = () => generateProjectCard(repo.fullName, signal);
+  await expect(generate()).resolves.toEqual({ status: "error" });
+  await expect(generate()).resolves.toEqual({ status: "error" });
+  await expect(generate()).resolves.toEqual({ status: "success", data });
   expect(fetch).toHaveBeenLastCalledWith("/api/projects/generate-card", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ repoFullName: repo.fullName }),
+    signal,
   });
 });

@@ -22,11 +22,12 @@ export function listMyRepos(signal: AbortSignal) {
   return request<RepoList>("/api/repos", { signal, cache: "no-store" });
 }
 
-export function generateProjectCard(repoFullName: string) {
+export function generateProjectCard(repoFullName: string, signal: AbortSignal) {
   return request<ProjectDraft>("/api/projects/generate-card", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ repoFullName } satisfies GenerateInput),
+    signal,
   });
 }
 
