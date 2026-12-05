@@ -218,7 +218,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
 
       - name: Audit dependencies (high/critical)
         run: pnpm audit --audit-level=high
@@ -239,4 +238,4 @@ jobs:
             --config p/owasp-top-ten \
             --config p/github-actions \
             --exclude-rule yaml.github-actions.security.third-party-action-not-pinned-to-full-length-commit-sha \
-            --exclude-rule github-actions-mutable-action-tag
+            --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
