@@ -17,6 +17,7 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
     "seed": "tsx prisma/seed.ts",
+    "harvest": "tsx scripts/harvest-github.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:push": "prisma db push",

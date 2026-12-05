@@ -2,6 +2,7 @@ import Link from "next/link";
 import type * as React from "react";
 import { pl } from "@/features/i18n/pl";
 import { AccessibilityControls } from "./AccessibilityControls";
+import { AuthStatus } from "./AuthStatus";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -37,8 +38,8 @@ export function AppShell({ children }: AppShellProps) {
               <Link href="/projekty" className="font-medium text-foreground hover:underline">
                 {pl.nav.catalogue}
               </Link>
-              <Link href="/potrzeby" className="font-medium text-foreground hover:underline">
-                {pl.nav.needs}
+              <Link href="/asystent" className="font-medium text-foreground hover:underline">
+                {pl.nav.assistant}
               </Link>
               <Link href="/dodaj" className="font-medium text-foreground hover:underline">
                 {pl.nav.addProject}
@@ -49,7 +50,10 @@ export function AppShell({ children }: AppShellProps) {
             </nav>
           </div>
 
-          <AccessibilityControls />
+          <div className="flex flex-wrap items-center gap-3">
+            <AuthStatus />
+            <AccessibilityControls />
+          </div>
         </div>
       </header>
 
@@ -64,7 +68,12 @@ export function AppShell({ children }: AppShellProps) {
       <footer className="border-t border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
           <p>{pl.footer.note}</p>
-          <p>{pl.needs.privacyNotice}</p>
+          <p>
+            {pl.needs.privacyNotice}{" "}
+            <Link href="/prywatnosc" className="font-medium underline">
+              {pl.privacy.footerLink}
+            </Link>
+          </p>
         </div>
       </footer>
     </div>

@@ -1,8 +1,9 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { HandoverMode, PrismaClient, ReadinessLevel } from "@prisma/client";
 import { getAiProvider } from "../src/server/ai";
 import { toPgVectorLiteral } from "../src/server/db";
+import { needEmbeddingText, projectEmbeddingText } from "../src/server/embedding-text";
 
 interface SeedProject {
   slug: string;
@@ -11,6 +12,8 @@ interface SeedProject {
   title: string;
   summary: string;
   tags: string[];
+  subcategories: string[];
+  audiences: string[];
   stack: string[];
   readiness: ReadinessLevel;
   licence: string;
@@ -24,6 +27,8 @@ interface SeedNeed {
   title: string;
   description: string;
   tags: string[];
+  subcategories: string[];
+  audiences: string[];
   withDemoResponse?: boolean;
 }
 
@@ -36,6 +41,11 @@ interface SeedFile {
   };
   projects: SeedProject[];
   needs: SeedNeed[];
+}
+
+// Load local env (DATABASE_URL, AI_PROVIDER, GEMINI_API_KEY…) — tsx does not read .env.local itself.
+for (const file of [".env.local", ".env"]) {
+  if (existsSync(file)) process.loadEnvFile(file);
 }
 
 const prisma = new PrismaClient();
@@ -71,6 +81,8 @@ async function main(): Promise<void> {
         title: project.title,
         summary: project.summary,
         tags: project.tags,
+        subcategories: project.subcategories,
+        audiences: project.audiences,
         stack: project.stack,
         readiness: project.readiness,
         licence: project.licence,
@@ -90,6 +102,8 @@ async function main(): Promise<void> {
         title: project.title,
         summary: project.summary,
         tags: project.tags,
+        subcategories: project.subcategories,
+        audiences: project.audiences,
         stack: project.stack,
         readiness: project.readiness,
         licence: project.licence,
@@ -105,15 +119,7 @@ async function main(): Promise<void> {
       salonProjectId = saved.id;
     }
 
-    const embedText = [
-      project.title,
-      project.summary,
-      project.tags.join(" "),
-      project.whatWorks.join(" "),
-      project.stack.join(" "),
-    ].join("\n");
-
-    const embedding = await ai.embed(embedText, "RETRIEVAL_DOCUMENT");
+    const embedding = await ai.embed(projectEmbeddingText(project), "RETRIEVAL_DOCUMENT");
     const vectorLiteral = toPgVectorLiteral(embedding);
 
     await prisma.$executeRaw`
@@ -128,20 +134,18 @@ async function main(): Promise<void> {
       where: { title: need.title },
     });
 
-    const savedNeed =
-      existing ??
-      (await prisma.need.create({
-        data: {
-          title: need.title,
-          description: need.description,
-          tags: need.tags,
-        },
-      }));
+    const needData = {
+      title: need.title,
+      description: need.description,
+      tags: need.tags,
+      subcategories: need.subcategories,
+      audiences: need.audiences,
+    };
+    const savedNeed = existing
+      ? await prisma.need.update({ where: { id: existing.id }, data: needData })
+      : await prisma.need.create({ data: needData });
 
-    const embedding = await ai.embed(
-      `${need.title}\n${need.description}\n${need.tags.join(" ")}`,
-      "RETRIEVAL_DOCUMENT",
-    );
+    const embedding = await ai.embed(needEmbeddingText(need), "RETRIEVAL_DOCUMENT");
     const vectorLiteral = toPgVectorLiteral(embedding);
 
     await prisma.$executeRaw`

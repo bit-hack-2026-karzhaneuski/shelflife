@@ -1,3 +1,4 @@
+import { classifyText, getCategoryOfSubcategory, getSubcategory } from "../taxonomy";
 import type { AiProvider, EmbedTaskType, GenerateJsonOptions } from "./types";
 
 const POLISH_MAP: Record<string, string> = {
@@ -130,11 +131,21 @@ export class MockAiProvider implements AiProvider {
         .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
         .join(" ");
 
+      // Deterministic "classification": keyword stems over the whole prompt (README included).
+      const guess = classifyText(options.prompt);
+      const description = options.prompt.match(/Opis z GitHuba:\s*([^\n\r]+)/)?.[1]?.trim();
+      const genericSummary =
+        "Gotowa podstawa aplikacji webowej przygotowana jako projekt studencki lub hackathonowy. Ułatwia codzienną organizację pracy małym zespołom i lokalnym inicjatywom bez zbędnych kosztów.";
       const mockCard = {
         title: title || "Aplikacja z GitHuba",
         summary:
-          "Gotowa podstawa aplikacji webowej przygotowana jako projekt studencki lub hackathonowy. Ułatwia codzienną organizację pracy małym zespołom i lokalnym inicjatywom bez zbędnych kosztów.",
-        tags: ["organizacja", "aplikacja webowa", "open-source", "dla małych firm"],
+          description && description !== "(brak)" && description.length >= 20
+            ? `${description} — projekt open-source z GitHuba, gotowy do dalszego wykorzystania.`
+            : genericSummary,
+        tags: ["aplikacja webowa"],
+        subcategories: guess.subcategories,
+        audiences: guess.audiences,
+        endUserTool: true,
         stack: ["TypeScript", "Next.js", "PostgreSQL"],
         readiness: "MVP",
         whatWorks: [
@@ -154,6 +165,24 @@ export class MockAiProvider implements AiProvider {
     }
 
     if (options.task === "match_gap") {
+      // Prompts built by `buildGapPrompt` carry the project card as `CO_DZIALA:` / `BRAKUJE:`
+      // lines — echo them back so each match shows its own deterministic breakdown.
+      const linesWith = (prefix: string) =>
+        options.prompt
+          .split(/\r?\n/)
+          .filter((line) => line.startsWith(prefix))
+          .map((line) => line.slice(prefix.length).trim())
+          .filter(Boolean);
+      const works = linesWith("CO_DZIALA:");
+      if (works.length > 0) {
+        const title = linesWith("TYTUŁ:")[0] ?? "Ten projekt";
+        return options.schema.parse({
+          coJuzMa: works.slice(0, 4),
+          czegoBrakuje: linesWith("BRAKUJE:").slice(0, 4),
+          explanation: `„${title}” pokrywa główne elementy Twojej potrzeby. Poniżej widzisz, co działa od razu, a co trzeba jeszcze dopracować.`,
+        });
+      }
+
       const mockGap = {
         coJuzMa: [
           "Gotowy szkielet aplikacji odpowiadający głównym punktom Twojej potrzeby",
@@ -167,6 +196,56 @@ export class MockAiProvider implements AiProvider {
           "Projekt dobrze pokrywa podstawowe wymagania z opisu i wymaga jedynie dopracowania funkcji dodatkowych.",
       };
       return options.schema.parse(mockGap);
+    }
+
+    if (options.task === "chat_plan") {
+      // Deterministic: search once the user has described the problem in enough words.
+      const said = [...options.prompt.matchAll(/^Użytkownik: (.*)$/gm)]
+        .map((match) => match[1] ?? "")
+        .join(" ");
+      if (said.trim().length < 30) {
+        return options.schema.parse({
+          reply: "Do czego ma służyć narzędzie i kto będzie z niego korzystać?",
+          search: null,
+          suggestions: ["Prowadzę mały salon", "Jesteśmy fundacją"],
+        });
+      }
+      const guess = classifyText(said);
+      const firstSub = guess.subcategories[0];
+      return options.schema.parse({
+        reply: "Szukam pasujących projektów.",
+        search: {
+          query: said,
+          category: firstSub ? (getCategoryOfSubcategory(firstSub)?.slug ?? null) : null,
+          audience: guess.audiences[0] ?? null,
+          commercial: /firm|komercyj|zarobk|sprzeda/i.test(said),
+          readiness: /od razu|gotow/i.test(said) ? "READY" : null,
+        },
+        suggestions: [],
+      });
+    }
+
+    if (options.task === "chat_answer") {
+      const ids = [...options.prompt.matchAll(/^- id: (\S+)$/gm)].map((match) => match[1]);
+      return options.schema.parse({
+        reply: "Oto projekty, które pasują do Twojego opisu.",
+        picks: ids.slice(0, 3).map((id) => ({ id, reason: "Pasuje do opisanej potrzeby." })),
+        suggestions: ["Czy to darmowe?", "Pokaż gotowe do użycia"],
+      });
+    }
+
+    if (options.task === "github_keywords") {
+      // Deterministic: the GitHub search phrases of the subcategories found by keywords.
+      const query = options.prompt.match(/POTRZEBA:\s*([\s\S]*)$/)?.[1] ?? options.prompt;
+      const queries = classifyText(query)
+        .subcategories.map((slug) => getSubcategory(slug)?.github)
+        .filter((phrase): phrase is string => Boolean(phrase));
+      return options.schema.parse({ queries });
+    }
+
+    if (options.task === "interpret_query") {
+      const query = options.prompt.match(/ZAPYTANIE:\s*([\s\S]*)$/)?.[1] ?? options.prompt;
+      return options.schema.parse(classifyText(query));
     }
 
     return options.schema.parse({});

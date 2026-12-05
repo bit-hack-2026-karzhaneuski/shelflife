@@ -18,16 +18,29 @@ function normalizeUnitVector(values: number[]): number[] {
   return values.map((v) => v / norm);
 }
 
-export class VertexAiProvider implements AiProvider {
-  public readonly name = "vertex" as const;
+/**
+ * Google Gemini through `@google/genai` — either the Gemini API with an API key
+ * (`AI_PROVIDER=gemini`, `GEMINI_API_KEY`) or Vertex AI with ADC (`AI_PROVIDER=vertex`).
+ */
+export class GoogleGenAiProvider implements AiProvider {
+  public readonly name: "gemini" | "vertex";
   private readonly client: GoogleGenAI;
   private readonly config: AiConfig;
 
   constructor(config: AiConfig) {
+    this.config = config;
+    if (config.provider === "gemini") {
+      if (!config.apiKey) {
+        throw new Error("GEMINI_API_KEY is required when AI_PROVIDER=gemini.");
+      }
+      this.name = "gemini";
+      this.client = new GoogleGenAI({ apiKey: config.apiKey });
+      return;
+    }
     if (!config.project) {
       throw new Error("GOOGLE_CLOUD_PROJECT is required when AI_PROVIDER=vertex.");
     }
-    this.config = config;
+    this.name = "vertex";
     this.client = new GoogleGenAI({
       vertexai: true,
       project: config.project,
@@ -35,24 +48,36 @@ export class VertexAiProvider implements AiProvider {
     });
   }
 
+  /**
+   * JSON mode occasionally returns malformed JSON or misses a field; one retry fixes most cases.
+   * Network / quota errors are not retried here — callers have their own fallbacks.
+   */
   async generateJson<T>(options: GenerateJsonOptions<T>): Promise<T> {
-    const response = await this.client.models.generateContent({
-      model: this.config.textModel,
-      contents: options.prompt,
-      config: {
-        systemInstruction: options.systemInstruction,
-        responseMimeType: "application/json",
-        temperature: 0.2,
-      },
-    });
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const response = await this.client.models.generateContent({
+        model: this.config.textModel,
+        contents: options.prompt,
+        config: {
+          systemInstruction: options.systemInstruction,
+          responseMimeType: "application/json",
+          temperature: attempt === 0 ? 0.2 : 0,
+        },
+      });
 
-    const rawText = response.text;
-    if (!rawText) {
-      throw new Error("Vertex AI returned an empty response.");
+      const rawText = response.text;
+      if (!rawText) {
+        throw new Error("Gemini returned an empty response.");
+      }
+
+      try {
+        const parsed: unknown = JSON.parse(stripJsonCodeFences(rawText));
+        return options.schema.parse(parsed);
+      } catch (error) {
+        lastError = error;
+      }
     }
-
-    const parsed: unknown = JSON.parse(stripJsonCodeFences(rawText));
-    return options.schema.parse(parsed);
+    throw lastError instanceof Error ? lastError : new Error("Gemini returned invalid JSON.");
   }
 
   async embed(text: string, taskType: EmbedTaskType = "RETRIEVAL_DOCUMENT"): Promise<number[]> {
@@ -68,10 +93,13 @@ export class VertexAiProvider implements AiProvider {
     const values = response.embeddings?.[0]?.values;
     if (!values || values.length !== this.config.embeddingDim) {
       throw new Error(
-        `Vertex AI returned an unexpected embedding length (expected ${this.config.embeddingDim}).`,
+        `Gemini returned an unexpected embedding length (expected ${this.config.embeddingDim}).`,
       );
     }
 
     return normalizeUnitVector(values);
   }
 }
+
+/** @deprecated Kept for existing imports — use `GoogleGenAiProvider`. */
+export const VertexAiProvider = GoogleGenAiProvider;
