@@ -200,6 +200,31 @@
       "linkedinText": "Masz ochotę rozwinąć narzędzie dla lokalnych wspólnot mieszkaniowych? WspólnotaOK szuka współautora na ShelfLife! #NieMarnujPodajDalej #ShelfLife",
       "subcategories": ["zgloszenia-usterek", "ogloszenia"],
       "audiences": ["wspolnoty"]
+    },
+    {
+      "slug": "takenote-notatki-markdown",
+      "repoFullName": "taniarascia/takenote",
+      "repoUrl": "https://github.com/taniarascia/takenote",
+      "title": "TakeNote — notatnik Markdown w przeglądarce",
+      "summary": "Prosty notatnik do pisania i porządkowania notatek w formacie Markdown, działający w przeglądarce. Przydaje się zespołom i organizacjom do prowadzenia wspólnej bazy wiedzy, procedur i notatek ze spotkań.",
+      "tags": ["notatki", "baza wiedzy", "markdown"],
+      "subcategories": ["baza-wiedzy"],
+      "audiences": ["ngo"],
+      "stack": ["React", "TypeScript", "Redux"],
+      "readiness": "MVP",
+      "licence": "MIT",
+      "mode": "USE",
+      "whatWorks": [
+        "Pisanie notatek w Markdown z podglądem",
+        "Kategorie i ulubione notatki",
+        "Działa w przeglądarce bez instalacji"
+      ],
+      "whatMissing": [
+        "Współdzielenie notatek w zespole",
+        "Logowanie i synchronizacja między urządzeniami"
+      ],
+      "linkedinText": "Znalazłem na ShelfLife darmowy notatnik Markdown z GitHuba — świetny na bazę wiedzy dla małej organizacji. #NieMarnujPodajDalej #ShelfLife",
+      "source": "GITHUB"
     }
   ],
   "needs": [

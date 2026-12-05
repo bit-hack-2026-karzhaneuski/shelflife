@@ -21,6 +21,8 @@ interface SeedProject {
   whatWorks: string[];
   whatMissing: string[];
   linkedinText: string;
+  /** "GITHUB" simulates a harvested repo (no ShelfLife owner, mode USE). Defaults to "AUTHOR". */
+  source?: "AUTHOR" | "GITHUB";
 }
 
 interface SeedNeed {
@@ -96,7 +98,8 @@ async function main(): Promise<void> {
       },
       create: {
         slug: project.slug,
-        ownerId: author.id,
+        ownerId: project.source === "GITHUB" ? null : author.id,
+        source: project.source === "GITHUB" ? "GITHUB" : "AUTHOR",
         repoUrl: project.repoUrl,
         repoFullName: project.repoFullName,
         title: project.title,
