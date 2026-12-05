@@ -2,22 +2,12 @@ import { afterEach, expect, it, vi } from "vitest";
 import { filterRepos, generateProjectCard, listMyRepos } from "@/features/project-import/api";
 import type { components } from "@/types/api";
 
-const repo: components["schemas"]["GitHubRepoSummary"] = {
-  id: 1,
-  fullName: "ola/zapisy",
-  name: "zapisy",
-  htmlUrl: "https://github.com/ola/zapisy",
-  description: "Kalendarz wizyt",
-  language: null,
-  stargazersCount: 0,
-  updatedAt: "2026-01-01T00:00:00Z",
-  licence: null,
-};
+const repo = { fullName: "ola/zapisy", description: "Kalendarz wizyt" };
 
 afterEach(() => vi.unstubAllGlobals());
 
 it("filters by full name or description and keeps repos without a description for an empty query", () => {
-  const other = { ...repo, id: 2, fullName: "ola/inne", description: null };
+  const other = { fullName: "ola/inne", description: null };
   expect(filterRepos([repo, other], " ZAPISY ")).toEqual([repo]);
   expect(filterRepos([repo, other], "kalendarz")).toEqual([repo]);
   expect(filterRepos([repo, other], "brak")).toEqual([]);
@@ -25,7 +15,7 @@ it("filters by full name or description and keeps repos without a description fo
 });
 
 it("loads the author's repos from the contract endpoint", async () => {
-  const data = { repos: [repo] } satisfies components["schemas"]["RepoListResponse"];
+  const data = { repos: [] } satisfies components["schemas"]["RepoListResponse"];
   const expired = new Response(null, { status: 401 });
   const fetch = vi.fn().mockResolvedValueOnce(expired).mockResolvedValueOnce(Response.json(data));
   vi.stubGlobal("fetch", fetch);
@@ -38,7 +28,7 @@ it("loads the author's repos from the contract endpoint", async () => {
 it("sends the selected repo, permits retry, and returns the full draft", async () => {
   const data: components["schemas"]["GeneratedProjectCard"] = {
     repoFullName: repo.fullName,
-    repoUrl: repo.htmlUrl,
+    repoUrl: "https://github.com/ola/zapisy",
     title: "Terminarz",
     summary: "Prosty kalendarz wizyt.",
     tags: ["zapisy"],

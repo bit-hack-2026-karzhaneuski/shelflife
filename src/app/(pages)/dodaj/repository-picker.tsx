@@ -33,11 +33,11 @@ export function RepositoryPicker({ signInAction }: { signInAction: () => Promise
 
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || generating) return;
+    if (!visibleSelection || generating) return;
     setGenerating(true);
     setFailure(undefined);
     setDraft(undefined);
-    const result = await generateProjectCard(selected);
+    const result = await generateProjectCard(visibleSelection);
     if (result.status === "success") setDraft(result.data);
     else setFailure(result.status);
     setGenerating(false);
@@ -75,20 +75,18 @@ export function RepositoryPicker({ signInAction }: { signInAction: () => Promise
   return (
     <>
       <form onSubmit={generate}>
-        <div>
-          <label htmlFor="repo-filter">{copy.filter}</label>
+        <label>
+          {copy.filter}
           <input
-            id="repo-filter"
             type="search"
             disabled={generating}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-        </div>
-        <div>
-          <label htmlFor="repository">{copy.repoLabel}</label>
+        </label>
+        <label>
+          {copy.repoLabel}
           <select
-            id="repository"
             value={visibleSelection}
             required
             disabled={generating || !matches.length}
@@ -105,13 +103,13 @@ export function RepositoryPicker({ signInAction }: { signInAction: () => Promise
               </option>
             ))}
           </select>
-        </div>
+        </label>
         {!matches.length && <p role="status">{copy.noMatches}</p>}
         <Button type="submit" disabled={!visibleSelection || generating}>
-          {failure ? copy.retryCard : copy.generate}
+          {failure ? copy.retry : copy.generate}
         </Button>
       </form>
-      <p role="status">{generating ? copy.generating : draft ? copy.generated : ""}</p>
+      <p role="status">{generating ? copy.generating : ""}</p>
       {failure && <p role="alert">{copy.cardError}</p>}
       {draft && <DraftPreview draft={draft} onEdit={() => setEditing(true)} />}
     </>
