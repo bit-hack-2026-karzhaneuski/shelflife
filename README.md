@@ -26,6 +26,8 @@ pnpm seed
 pnpm dev
 ```
 
+`pnpm db:migrate`, `pnpm seed`, and `pnpm db:studio` load `.env.local` through `dotenv-cli` before running Prisma. Set `DATABASE_URL` and `DIRECT_URL` in that file for local development and keep it out of version control. Exported variables take precedence, so CI can supply its connection URLs without creating `.env.local`.
+
 ## Key Scripts
 
 | Script                             | Purpose                                                                  |
@@ -36,7 +38,9 @@ pnpm dev
 | `pnpm lint`                        | ESLint + Prettier check                                                  |
 | `pnpm test` / `pnpm test:coverage` | Vitest unit tests                                                        |
 | `pnpm e2e`                         | Playwright E2E suite                                                     |
+| `pnpm db:migrate`                  | Apply pending Prisma migrations                                          |
 | `pnpm seed`                        | Idempotently seed demo projects & needs from `prisma/seed/projects.json` |
+| `pnpm db:studio`                   | Open Prisma Studio                                                       |
 | `pnpm api:types`                   | Regenerate `openapi/generated/api.d.ts` from `openapi/api.yaml`          |
 
 ## Documentation
