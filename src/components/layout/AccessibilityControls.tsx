@@ -1,11 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Contrast, Type } from "lucide-react";
+import { Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pl } from "@/features/i18n/pl";
 
-const CONTRAST_KEY = "shelflife:contrast";
 const FONT_SIZE_KEY = "shelflife:font-size";
 const PREFS_EVENT = "shelflife:a11y-change";
 
@@ -37,12 +36,6 @@ function writePref(key: string, value: string): void {
 }
 
 export function AccessibilityControls() {
-  const highContrast = React.useSyncExternalStore(
-    subscribePrefs,
-    () => readPref(CONTRAST_KEY, "high"),
-    () => false,
-  );
-
   const largeFont = React.useSyncExternalStore(
     subscribePrefs,
     () => readPref(FONT_SIZE_KEY, "large"),
@@ -50,26 +43,12 @@ export function AccessibilityControls() {
   );
 
   React.useEffect(() => {
-    document.documentElement.dataset.contrast = highContrast ? "high" : "normal";
+    delete document.documentElement.dataset.contrast;
     document.documentElement.dataset.fontSize = largeFont ? "large" : "normal";
-  }, [highContrast, largeFont]);
+  }, [largeFont]);
 
   return (
-    <div
-      role="group"
-      aria-label={pl.a11y.toolbarLabel}
-      className="flex flex-wrap items-center gap-2"
-    >
-      <Button
-        type="button"
-        variant={highContrast ? "default" : "outline"}
-        size="sm"
-        aria-pressed={highContrast}
-        onClick={() => writePref(CONTRAST_KEY, highContrast ? "normal" : "high")}
-      >
-        <Contrast className="h-4 w-4" aria-hidden="true" />
-        <span>{pl.a11y.highContrast}</span>
-      </Button>
+    <div role="group" aria-label={pl.a11y.toolbarLabel} className="flex items-center gap-2">
       <Button
         type="button"
         variant={largeFont ? "default" : "outline"}

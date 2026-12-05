@@ -11,13 +11,20 @@ export const metadata: Metadata = {
 export default async function ImportPage() {
   const author = await getCurrentAuthor();
   if (!author) {
-    return <SignInPrompt title={pl.import.title} lead={pl.import.signInLead} redirectTo="/dodaj" />;
+    return (
+      <SignInPrompt
+        title={pl.import.title}
+        lead={pl.import.signInLead}
+        redirectTo="/dodaj"
+        cat="winking"
+      />
+    );
   }
 
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">{pl.import.title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-white">{pl.import.title}</h1>
         <p className="max-w-3xl text-muted-foreground">{pl.import.lead}</p>
       </header>
       <ImportFlow />

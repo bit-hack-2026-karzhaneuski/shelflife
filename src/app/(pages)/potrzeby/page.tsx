@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label, Select } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PerchedCat } from "@/components/ui/PerchedCat";
 import { SignInButtons } from "@/features/auth/SignInButtons";
 import { formatDate } from "@/features/format";
 import { pl } from "@/features/i18n/pl";
@@ -45,7 +46,7 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
   return (
     <div className="space-y-10">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">{pl.needs.boardTitle}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-white">{pl.needs.boardTitle}</h1>
         <p className="max-w-3xl text-muted-foreground">{pl.needs.boardLead}</p>
         <p className="text-sm text-muted-foreground">{pl.needs.privacyNotice}</p>
       </header>
@@ -56,14 +57,14 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
           aria-labelledby="needs-list-title"
           className="scroll-mt-6 space-y-4 lg:col-span-3"
         >
-          <h2 id="needs-list-title" className="text-xl font-semibold">
+          <h2 id="needs-list-title" className="text-xl font-semibold text-white">
             {pl.needs.listHeading}
           </h2>
           <form
             method="get"
             action="/potrzeby#otwarte-potrzeby"
             aria-label={pl.needs.filterLabel}
-            className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-3"
+            className="glass flex flex-wrap items-end gap-3 rounded-2xl p-4"
           >
             <div className="space-y-1">
               <Label htmlFor="needs-category">{pl.catalogue.categoryLabel}</Label>
@@ -92,7 +93,7 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
             </Button>
           </form>
           {needs.length === 0 ? (
-            <p className="rounded-lg border border-border bg-card p-6">{pl.needs.empty}</p>
+            <p className="glass rounded-2xl p-6 text-muted-foreground">{pl.needs.empty}</p>
           ) : (
             <ul className="space-y-4">
               {needs.map((need) => (
@@ -122,7 +123,7 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
                           {need.responses.map((response) => (
                             <li
                               key={response.id}
-                              className="space-y-2 rounded-md border border-border bg-accent p-3 text-sm text-accent-foreground"
+                              className="space-y-2 rounded-xl border border-white/15 bg-white/[0.05] p-3.5 text-sm text-foreground"
                             >
                               <p className="flex flex-wrap items-center gap-2">
                                 <AuthorChip author={response.author} />
@@ -162,7 +163,7 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
             </ul>
           )}
           {!author && needs.length > 0 ? (
-            <div className="space-y-2 rounded-lg border border-border bg-card p-4">
+            <div className="glass space-y-2 rounded-2xl p-5">
               <p className="text-sm">{pl.needs.signInToRespond}</p>
               <SignInButtons redirectTo="/potrzeby" size="sm" />
             </div>
@@ -172,10 +173,11 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
         <section
           id="nowa-potrzeba"
           aria-labelledby="need-form-title"
-          className="scroll-mt-6 lg:col-span-2"
+          className="scroll-mt-6 pt-24 lg:col-span-2 lg:pt-20"
         >
           {fromSearch ? (
-            <Card className="lg:sticky lg:top-6">
+            <Card className="has-cat lg:sticky lg:top-32">
+              <PerchedCat name="curious" />
               <CardHeader>
                 <CardTitle id="need-form-title">{pl.needs.formTitle}</CardTitle>
                 <CardDescription>{pl.needs.formLead}</CardDescription>
@@ -191,7 +193,8 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
             </Card>
           ) : (
             // A need is published only after the search found nothing in the catalogue or on GitHub.
-            <Card className="lg:sticky lg:top-6">
+            <Card className="has-cat lg:sticky lg:top-32">
+              <PerchedCat name="curious" />
               <CardHeader>
                 <CardTitle id="need-form-title">{pl.needs.addViaSearchTitle}</CardTitle>
                 <CardDescription>{pl.needs.addViaSearchBody}</CardDescription>

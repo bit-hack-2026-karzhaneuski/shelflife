@@ -8,10 +8,12 @@ export const metadata: Metadata = {
   title: `${pl.brand.name} — ${pl.brand.slogan}`,
   description: pl.brand.description,
   manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f766e",
+  themeColor: "#07080b",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({

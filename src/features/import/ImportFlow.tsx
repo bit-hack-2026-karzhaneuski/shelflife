@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldError, Input, Label } from "@/components/ui/input";
+import { PerchedCat } from "@/components/ui/PerchedCat";
 import { requestJson } from "@/features/api-client";
 import { formatDate, parseRepoFullName } from "@/features/format";
 import { pl } from "@/features/i18n/pl";
@@ -126,86 +127,91 @@ export function ImportFlow() {
         ) : null}
       </div>
 
-      <Card>
-        <CardContent className="space-y-4 pt-6">
-          {repos.kind === "loading" ? (
-            <p className="text-sm text-muted-foreground">{pl.import.reposLoading}</p>
-          ) : null}
-          {repos.kind === "error" ? (
-            <Alert variant="error">{`${pl.import.reposError} ${repos.message}`}</Alert>
-          ) : null}
-          {repos.kind === "ready" && repos.repos.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{pl.import.reposEmpty}</p>
-          ) : null}
-          {repos.kind === "ready" && repos.repos.length > 0 ? (
-            <>
-              <div className="space-y-1.5">
-                <Label htmlFor={filterId}>{pl.import.reposFilterLabel}</Label>
-                <Input
-                  id={filterId}
-                  type="search"
-                  value={filter}
-                  onChange={(event) => setFilter(event.target.value)}
-                />
-              </div>
-              <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-md border border-border">
-                {visibleRepos.map((repo) => (
-                  <li
-                    key={repo.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium">{repo.fullName}</p>
-                      {repo.description ? (
-                        <p className="truncate text-sm text-muted-foreground">{repo.description}</p>
-                      ) : null}
-                      <p className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                        {repo.language ? <span>{repo.language}</span> : null}
-                        <span>{pl.import.stars(repo.stargazersCount)}</span>
-                        <span>{pl.import.updated(formatDate(repo.updatedAt))}</span>
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={generating !== null}
-                      onClick={() => void generate(repo.fullName)}
-                      aria-label={`${pl.import.generate}: ${repo.fullName}`}
+      <div className="pt-20">
+        <Card className="has-cat">
+          <PerchedCat name="winking" />
+          <CardContent className="space-y-4 pt-6">
+            {repos.kind === "loading" ? (
+              <p className="text-sm text-muted-foreground">{pl.import.reposLoading}</p>
+            ) : null}
+            {repos.kind === "error" ? (
+              <Alert variant="error">{`${pl.import.reposError} ${repos.message}`}</Alert>
+            ) : null}
+            {repos.kind === "ready" && repos.repos.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{pl.import.reposEmpty}</p>
+            ) : null}
+            {repos.kind === "ready" && repos.repos.length > 0 ? (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor={filterId}>{pl.import.reposFilterLabel}</Label>
+                  <Input
+                    id={filterId}
+                    type="search"
+                    value={filter}
+                    onChange={(event) => setFilter(event.target.value)}
+                  />
+                </div>
+                <ul className="max-h-[28rem] divide-y divide-white/10 overflow-y-auto rounded-xl border border-white/15 bg-black/25">
+                  {visibleRepos.map((repo) => (
+                    <li
+                      key={repo.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                     >
-                      <Sparkles className="h-4 w-4" aria-hidden="true" />
-                      {pl.import.generate}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium">{repo.fullName}</p>
+                        {repo.description ? (
+                          <p className="truncate text-sm text-muted-foreground">
+                            {repo.description}
+                          </p>
+                        ) : null}
+                        <p className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                          {repo.language ? <span>{repo.language}</span> : null}
+                          <span>{pl.import.stars(repo.stargazersCount)}</span>
+                          <span>{pl.import.updated(formatDate(repo.updatedAt))}</span>
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={generating !== null}
+                        onClick={() => void generate(repo.fullName)}
+                        aria-label={`${pl.import.generate}: ${repo.fullName}`}
+                      >
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        {pl.import.generate}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
 
-          <form
-            onSubmit={onManualSubmit}
-            className="space-y-1.5 border-t border-border pt-4"
-            noValidate
-          >
-            <Label htmlFor={manualId}>{pl.import.manualLabel}</Label>
-            <div className="flex flex-wrap gap-2">
-              <Input
-                id={manualId}
-                value={manual}
-                onChange={(event) => setManual(event.target.value)}
-                placeholder={pl.import.manualPlaceholder}
-                className="min-w-0 flex-1"
-                aria-invalid={manualError ? true : undefined}
-                aria-describedby={manualError ? `${manualId}-error` : undefined}
-              />
-              <Button type="submit" disabled={generating !== null}>
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                {pl.import.generate}
-              </Button>
-            </div>
-            {manualError ? <FieldError id={`${manualId}-error`}>{manualError}</FieldError> : null}
-          </form>
-        </CardContent>
-      </Card>
+            <form
+              onSubmit={onManualSubmit}
+              className="space-y-1.5 border-t border-border pt-4"
+              noValidate
+            >
+              <Label htmlFor={manualId}>{pl.import.manualLabel}</Label>
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  id={manualId}
+                  value={manual}
+                  onChange={(event) => setManual(event.target.value)}
+                  placeholder={pl.import.manualPlaceholder}
+                  className="min-w-0 flex-1"
+                  aria-invalid={manualError ? true : undefined}
+                  aria-describedby={manualError ? `${manualId}-error` : undefined}
+                />
+                <Button type="submit" disabled={generating !== null}>
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  {pl.import.generate}
+                </Button>
+              </div>
+              {manualError ? <FieldError id={`${manualId}-error`}>{manualError}</FieldError> : null}
+            </form>
+          </CardContent>
+        </Card>
+      </div>
     </section>
   );
 }

@@ -129,8 +129,11 @@ export function MatchSearch() {
             />
             <FieldHint id={hintId}>{pl.match.queryHint}</FieldHint>
             {error ? <FieldError id={errorId}>{error}</FieldError> : null}
-            <details className="rounded-md border border-border p-3" open={hasFilters(filters)}>
-              <summary className="cursor-pointer text-sm font-medium">
+            <details
+              className="rounded-xl border border-white/15 bg-white/[0.03] p-3.5"
+              open={hasFilters(filters)}
+            >
+              <summary className="cursor-pointer text-sm font-medium text-white">
                 {pl.match.filtersToggle}
               </summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -199,7 +202,7 @@ export function MatchSearch() {
                     type="button"
                     onClick={() => pickExample(example)}
                     disabled={loading}
-                    className="w-full cursor-pointer rounded-md border border-border bg-secondary px-3 py-2 text-left text-sm text-secondary-foreground hover:opacity-90 disabled:opacity-60"
+                    className="w-full cursor-pointer rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-left text-sm text-foreground/90 transition-colors hover:border-white/25 hover:bg-white/[0.08] disabled:opacity-60"
                   >
                     „{example}”
                   </button>
@@ -380,24 +383,30 @@ function MatchCard({ match, rank }: { match: MatchItem; rank: number }) {
       <CardContent className="space-y-4">
         <p className="text-sm">{match.explanation}</p>
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-md border border-border bg-accent p-4 text-accent-foreground">
-            <h3 className="mb-2 font-semibold">{pl.match.whatWorksHeading}</h3>
+          <div className="rounded-xl border border-[#6ee7b7]/25 bg-[#6ee7b7]/[0.06] p-4 text-foreground">
+            <h3 className="mb-2 font-semibold text-white">{pl.match.whatWorksHeading}</h3>
             <ul className="space-y-1.5 text-sm">
               {match.coJuzMa.map((item) => (
                 <li key={item} className="flex gap-2">
-                  <CircleCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <CircleCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#6ee7b7]"
+                    aria-hidden="true"
+                  />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-md border border-border bg-secondary p-4 text-secondary-foreground">
-            <h3 className="mb-2 font-semibold">{pl.match.whatMissingHeading}</h3>
+          <div className="rounded-xl border border-[#f2b482]/25 bg-[#f2b482]/[0.06] p-4 text-foreground">
+            <h3 className="mb-2 font-semibold text-white">{pl.match.whatMissingHeading}</h3>
             {match.czegoBrakuje.length > 0 ? (
               <ul className="space-y-1.5 text-sm">
                 {match.czegoBrakuje.map((item) => (
                   <li key={item} className="flex gap-2">
-                    <CircleDashed className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <CircleDashed
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#f2b482]"
+                      aria-hidden="true"
+                    />
                     <span>{item}</span>
                   </li>
                 ))}

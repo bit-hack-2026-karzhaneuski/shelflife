@@ -1,56 +1,50 @@
 import Link from "next/link";
 import type * as React from "react";
+import { BrandMark, SleepingCatIcon } from "@/components/ui/BrandMark";
 import { pl } from "@/features/i18n/pl";
 import { AccessibilityControls } from "./AccessibilityControls";
 import { AuthStatus } from "./AuthStatus";
+import { GlassEffects } from "./GlassEffects";
+import { NavLinks } from "./NavLinks";
 
 interface AppShellProps {
   children: React.ReactNode;
 }
 
 export function AppShell({ children }: AppShellProps) {
+  const navItems = [
+    { href: "/", label: pl.nav.home },
+    { href: "/projekty", label: pl.nav.catalogue },
+    { href: "/potrzeby", label: pl.needs.boardTitle },
+    { href: "/asystent", label: pl.nav.assistant },
+    { href: "/dodaj", label: pl.nav.addProject },
+    { href: "/skrzynka", label: pl.nav.inbox },
+  ] as const;
+
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="relative flex min-h-screen flex-col text-foreground">
+      <div className="light-field" aria-hidden="true" />
+      <GlassEffects />
+
       <a href="#main-content" className="skip-link">
         {pl.a11y.skipToContent}
       </a>
 
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground"
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-extrabold text-primary-foreground"
-              >
-                SL
-              </span>
-              <span>{pl.brand.name}</span>
-            </Link>
+      <header className="relative z-20 pt-5">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 sm:px-6 lg:px-8 xl:flex-nowrap">
+          <Link
+            href="/"
+            className="brand-link flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight text-white"
+          >
+            <BrandMark />
+            <span className="tracking-[-0.045em]">
+              Shelf<strong className="font-bold text-[#aeb6c4]">Life</strong>
+            </span>
+          </Link>
 
-            <nav
-              aria-label={pl.nav.ariaLabel}
-              className="flex flex-wrap items-center gap-4 text-sm"
-            >
-              <Link href="/projekty" className="font-medium text-foreground hover:underline">
-                {pl.nav.catalogue}
-              </Link>
-              <Link href="/asystent" className="font-medium text-foreground hover:underline">
-                {pl.nav.assistant}
-              </Link>
-              <Link href="/dodaj" className="font-medium text-foreground hover:underline">
-                {pl.nav.addProject}
-              </Link>
-              <Link href="/skrzynka" className="font-medium text-foreground hover:underline">
-                {pl.nav.inbox}
-              </Link>
-            </nav>
-          </div>
+          <NavLinks items={navItems} ariaLabel={pl.nav.ariaLabel} />
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <AuthStatus />
             <AccessibilityControls />
           </div>
@@ -60,20 +54,31 @@ export function AppShell({ children }: AppShellProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6"
+        className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8"
       >
         {children}
       </main>
 
-      <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
-          <p>{pl.footer.note}</p>
-          <p>
-            {pl.needs.privacyNotice}{" "}
-            <Link href="/prywatnosc" className="font-medium underline">
-              {pl.privacy.footerLink}
-            </Link>
-          </p>
+      <footer className="mt-14 border-t border-white/12">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-muted-foreground sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="h-6 w-6" />
+            <p>{pl.footer.note}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <p>
+              {pl.needs.privacyNotice}{" "}
+              <Link
+                href="/prywatnosc"
+                className="font-medium text-[#dbeafe] underline-offset-4 hover:text-white hover:underline"
+              >
+                {pl.privacy.footerLink}
+              </Link>
+            </p>
+            <span className="inline-flex items-center gap-1.5 text-[#cbd5e1]" aria-hidden="true">
+              <SleepingCatIcon />
+            </span>
+          </div>
         </div>
       </footer>
     </div>

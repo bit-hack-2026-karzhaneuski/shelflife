@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "./utils";
 
 export const fieldBaseClass =
-  "w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-destructive";
+  "glass-field w-full rounded-xl px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-55 aria-[invalid=true]:border-destructive";
 
 export const Input = React.forwardRef<
   HTMLInputElement,
@@ -33,7 +33,7 @@ export const Select = React.forwardRef<
 Select.displayName = "Select";
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("text-sm font-medium text-foreground", className)} {...props} />;
+  return <label className={cn("text-sm font-medium text-[#d4dae4]", className)} {...props} />;
 }
 
 export function FieldHint({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {

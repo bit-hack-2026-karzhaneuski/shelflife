@@ -52,9 +52,7 @@ export function SourceBadge({ source }: { source: ProjectSourceValue }) {
 
 /** Card frame per source, so both kinds are distinguishable at a glance (not by colour alone). */
 export function sourceCardClass(source: ProjectSourceValue): string {
-  return source === "GITHUB"
-    ? "border-dashed border-border bg-secondary/40"
-    : "border-2 border-primary/60 shadow-sm";
+  return source === "GITHUB" ? "border-dashed border-white/20 bg-white/[0.02]" : "glass-featured";
 }
 
 /** Licence id plus the single most important right ("można w firmie" / "tylko niekomercyjnie"). */

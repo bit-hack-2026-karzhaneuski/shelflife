@@ -1,4 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ShelfLife">
-  <rect width="128" height="128" rx="24" fill="#0f766e" />
-  <text x="64" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="56" font-weight="800" fill="#ffffff">SL</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">ShelfLife</title>
+  <defs>
+    <linearGradient id="sl-glass-bg" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ffffff" stop-opacity=".42"/>
+      <stop offset=".34" stop-color="#2a2f3a" stop-opacity=".88"/>
+      <stop offset=".75" stop-color="#0b0c10" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#7c879b" stop-opacity=".68"/>
+    </linearGradient>
+    <linearGradient id="sl-glass-rim" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".29" stop-color="#cbd5e1" stop-opacity=".72"/>
+      <stop offset=".62" stop-color="#475569" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="sl-glass-ribbon" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".24" stop-color="#e5eaf2"/>
+      <stop offset=".5" stop-color="#a8b3c4"/>
+      <stop offset=".66" stop-color="#6b7280"/>
+      <stop offset="1" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <radialGradient id="sl-glass-node" cx=".35" cy=".29" r=".76">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".48" stop-color="#dbeafe"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </radialGradient>
+  </defs>
+  <g>
+    <rect x="3" y="3" width="58" height="58" rx="18" fill="url(#sl-glass-bg)" stroke="url(#sl-glass-rim)" stroke-width="1.25"/>
+    <path d="M7.1 22c0-8.5 6-14.9 14.7-14.9h20.5c5.8 0 10 2.4 12.7 6.3" fill="none" stroke="#ffffff" stroke-opacity=".48" stroke-width="1.35" stroke-linecap="round"/>
+    <path d="M56.5 43.4c0 8.2-5.8 13.2-14 13.2H23.3" fill="none" stroke="#93c5fd" stroke-opacity=".38" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M41.4 21H25.1a6.05 6.05 0 0 0 0 12.1h13.3a6.1 6.1 0 0 1 0 12.2H22.6M33 33.3l7.8-7.8" fill="none" stroke="#050608" stroke-opacity=".82" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.4)"/>
+    <path d="M41.4 21H25.1a6.05 6.05 0 0 0 0 12.1h13.3a6.1 6.1 0 0 1 0 12.2H22.6M33 33.3l7.8-7.8" fill="none" stroke="url(#sl-glass-ribbon)" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36.9 19.5H25.4a7 7 0 0 0-5.6 2.7m9.5 9.4h9a7.5 7.5 0 0 1 5.3 2" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width=".92" stroke-linecap="round"/>
+    <g fill="url(#sl-glass-node)" stroke="#e0f2fe" stroke-width=".68">
+      <circle cx="43" cy="21" r="3.3"/>
+      <circle cx="21.4" cy="45.3" r="3.15"/>
+    </g>
+  </g>
 </svg>

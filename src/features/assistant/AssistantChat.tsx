@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FieldHint, Label, Textarea } from "@/components/ui/input";
+import { PerchedCat } from "@/components/ui/PerchedCat";
 import { cn } from "@/components/ui/utils";
 import { requestJson } from "@/features/api-client";
 import { buildQuery } from "@/features/format";
@@ -169,9 +170,9 @@ function Chat({ initial, persist }: { initial: UiMessage[]; persist: boolean }) 
           <li className="flex justify-start">
             <p
               role="status"
-              className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground"
+              className="glass flex items-center gap-2 rounded-full px-4 py-2.5 text-sm text-muted-foreground"
             >
-              <Sparkles className="h-4 w-4 animate-pulse" aria-hidden="true" />
+              <Sparkles className="h-4 w-4 animate-pulse text-[#93c5fd]" aria-hidden="true" />
               {pl.assistant.thinking}
             </p>
           </li>
@@ -210,55 +211,58 @@ function Chat({ initial, persist }: { initial: UiMessage[]; persist: boolean }) 
 
       {tooLong ? <Alert variant="info">{pl.assistant.tooLong}</Alert> : null}
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void send(draft);
-        }}
-        className="space-y-2 rounded-lg border border-border bg-card p-3"
-      >
-        <Label htmlFor={inputId}>{pl.assistant.inputLabel}</Label>
-        <Textarea
-          ref={inputRef}
-          id={inputId}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              void send(draft);
-            }
+      <div className="pt-20">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send(draft);
           }}
-          rows={2}
-          maxLength={2000}
-          placeholder={pl.assistant.placeholder}
-          disabled={tooLong}
-          aria-describedby={`${inputId}-hint`}
-        />
-        {/* Honeypot: hidden from people, bots fill it in. */}
-        <input
-          ref={honeypotRef}
-          type="text"
-          name="website"
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-          className="hidden"
-        />
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <FieldHint id={`${inputId}-hint`}>{pl.assistant.inputHint}</FieldHint>
-          <div className="flex gap-2">
-            <Button type="button" variant="ghost" onClick={reset} disabled={pending}>
-              <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-              {pl.assistant.newChat}
-            </Button>
-            <Button type="submit" disabled={pending || !draft.trim() || tooLong}>
-              <Send className="h-4 w-4" aria-hidden="true" />
-              {pl.assistant.send}
-            </Button>
+          className="glass has-cat space-y-2 rounded-[1.5rem] p-4"
+        >
+          <PerchedCat name="glam" />
+          <Label htmlFor={inputId}>{pl.assistant.inputLabel}</Label>
+          <Textarea
+            ref={inputRef}
+            id={inputId}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                void send(draft);
+              }
+            }}
+            rows={2}
+            maxLength={2000}
+            placeholder={pl.assistant.placeholder}
+            disabled={tooLong}
+            aria-describedby={`${inputId}-hint`}
+          />
+          {/* Honeypot: hidden from people, bots fill it in. */}
+          <input
+            ref={honeypotRef}
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <FieldHint id={`${inputId}-hint`}>{pl.assistant.inputHint}</FieldHint>
+            <div className="flex gap-2">
+              <Button type="button" variant="ghost" onClick={reset} disabled={pending}>
+                <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
+                {pl.assistant.newChat}
+              </Button>
+              <Button type="submit" disabled={pending || !draft.trim() || tooLong}>
+                <Send className="h-4 w-4" aria-hidden="true" />
+                {pl.assistant.send}
+              </Button>
+            </div>
           </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }
@@ -266,14 +270,14 @@ function Chat({ initial, persist }: { initial: UiMessage[]; persist: boolean }) 
 function MessageBubble({ message }: { message: UiMessage }) {
   if (message.role === "user") {
     return (
-      <div className="max-w-[85%] rounded-lg bg-primary px-4 py-3 text-primary-foreground">
+      <div className="btn-chrome max-w-[85%] rounded-2xl px-4 py-3 text-sm">
         <span className="sr-only">{pl.assistant.you}: </span>
         <p className="whitespace-pre-line">{message.content}</p>
       </div>
     );
   }
   return (
-    <div className="w-full max-w-[95%] space-y-3 rounded-lg border border-border bg-card px-4 py-3">
+    <div className="glass w-full max-w-[95%] space-y-3 rounded-2xl px-4 py-3.5">
       <span className="sr-only">{pl.assistant.bot}: </span>
       <p className="whitespace-pre-line">{message.content}</p>
       {message.criteria ? <CriteriaLine criteria={message.criteria} /> : null}
@@ -332,7 +336,7 @@ function PickCard({ pick }: { pick: ChatPick }) {
   return (
     <article
       className={cn(
-        "flex h-full flex-col gap-2 overflow-hidden rounded-md border p-3",
+        "glass flex h-full flex-col gap-2 overflow-hidden rounded-2xl p-3.5",
         sourceCardClass(project.source),
       )}
     >

@@ -4,6 +4,7 @@ import { Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PerchedCat } from "@/components/ui/PerchedCat";
 import { cn } from "@/components/ui/utils";
 import { SignInPrompt } from "@/features/auth/SignInPrompt";
 import { formatDateTime } from "@/features/format";
@@ -30,7 +31,12 @@ export default async function InboxPage(props: PageProps<"/skrzynka">) {
   const author = await getCurrentAuthor();
   if (!author) {
     return (
-      <SignInPrompt title={pl.inbox.title} lead={pl.inbox.signInLead} redirectTo="/skrzynka" />
+      <SignInPrompt
+        title={pl.inbox.title}
+        lead={pl.inbox.signInLead}
+        redirectTo="/skrzynka"
+        cat="boss"
+      />
     );
   }
 
@@ -55,7 +61,7 @@ export default async function InboxPage(props: PageProps<"/skrzynka">) {
   return (
     <div className="space-y-10">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">{pl.inbox.title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-white">{pl.inbox.title}</h1>
         <p className="max-w-3xl text-muted-foreground">{pl.inbox.lead}</p>
       </header>
 
@@ -70,10 +76,8 @@ export default async function InboxPage(props: PageProps<"/skrzynka">) {
               href={filter.href}
               aria-current={filter.active ? "page" : undefined}
               className={cn(
-                "rounded-full border px-3 py-1 text-sm font-medium",
-                filter.active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card hover:bg-secondary",
+                "rounded-full px-3.5 py-1 text-sm font-medium transition-all",
+                filter.active ? "btn-chrome" : "glass text-muted-foreground hover:text-white",
               )}
             >
               {filter.label}
@@ -82,7 +86,7 @@ export default async function InboxPage(props: PageProps<"/skrzynka">) {
         </nav>
 
         {items.length === 0 ? (
-          <p className="rounded-lg border border-border bg-card p-6">{pl.inbox.empty}</p>
+          <p className="glass rounded-2xl p-6 text-muted-foreground">{pl.inbox.empty}</p>
         ) : (
           <ul className="space-y-4">
             {items.map((item) => (
@@ -149,47 +153,55 @@ export default async function InboxPage(props: PageProps<"/skrzynka">) {
           </Button>
         </div>
         {projects.length === 0 ? (
-          <p className="rounded-lg border border-border bg-card p-6">{pl.inbox.myProjectsEmpty}</p>
+          <div className="pt-20">
+            <div className="glass has-cat rounded-2xl p-6 text-muted-foreground">
+              <PerchedCat name="boss" />
+              <p>{pl.inbox.myProjectsEmpty}</p>
+            </div>
+          </div>
         ) : (
-          <ul className="grid gap-6 md:grid-cols-2">
-            {projects.map((project) => (
-              <li key={project.id}>
-                <Card className="flex h-full flex-col">
-                  <CardHeader className="gap-2">
-                    <div className="flex flex-wrap gap-2">
-                      {!project.published ? (
-                        <Badge variant="accent">{pl.showcase.draftBadge}</Badge>
-                      ) : null}
-                      <ModeBadge mode={project.mode} />
-                      <ReadinessBadge readiness={project.readiness} />
-                    </div>
-                    <CardTitle>
-                      <Link
-                        href={`/projekty/${project.slug}`}
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {project.title}
-                      </Link>
-                    </CardTitle>
-                    <CardDescription className="line-clamp-2">{project.summary}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="mt-auto space-y-3">
-                    <blockquote className="line-clamp-4 whitespace-pre-line rounded-md border border-border bg-secondary p-3 text-sm text-secondary-foreground">
-                      {project.linkedinText}
-                    </blockquote>
-                    <div className="flex flex-wrap gap-2">
-                      <Button asChild size="sm">
-                        <Link href={`/projekty/${project.slug}/edytuj`}>
-                          {pl.showcase.myProjectsEdit}
+          <div className="pt-24">
+            <ul className="grid gap-6 md:grid-cols-2">
+              {projects.map((project, index) => (
+                <li key={project.id}>
+                  <Card className={cn("flex h-full flex-col", index === 0 && "has-cat")}>
+                    {index === 0 ? <PerchedCat name="boss" /> : null}
+                    <CardHeader className="gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        {!project.published ? (
+                          <Badge variant="accent">{pl.showcase.draftBadge}</Badge>
+                        ) : null}
+                        <ModeBadge mode={project.mode} />
+                        <ReadinessBadge readiness={project.readiness} />
+                      </div>
+                      <CardTitle>
+                        <Link
+                          href={`/projekty/${project.slug}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {project.title}
                         </Link>
-                      </Button>
-                      <CopyLinkedinButton text={project.linkedinText} />
-                    </div>
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ul>
+                      </CardTitle>
+                      <CardDescription className="line-clamp-2">{project.summary}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="mt-auto space-y-3">
+                      <blockquote className="line-clamp-4 whitespace-pre-line rounded-xl border border-white/15 bg-white/[0.04] p-3.5 text-sm text-foreground/90">
+                        {project.linkedinText}
+                      </blockquote>
+                      <div className="flex flex-wrap gap-2">
+                        <Button asChild size="sm">
+                          <Link href={`/projekty/${project.slug}/edytuj`}>
+                            {pl.showcase.myProjectsEdit}
+                          </Link>
+                        </Button>
+                        <CopyLinkedinButton text={project.linkedinText} />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
     </div>

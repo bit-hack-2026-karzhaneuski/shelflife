@@ -14,6 +14,7 @@ import {
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PerchedCat } from "@/components/ui/PerchedCat";
 import { formatDate } from "@/features/format";
 import { pl } from "@/features/i18n/pl";
 import { ProjectAuthor } from "@/features/projects/AuthorChip";
@@ -176,7 +177,7 @@ export default async function ProjectPage(props: PageProps<"/projekty/[slug]">) 
           ) : null}
 
           <div className="grid gap-4 md:grid-cols-2">
-            <Card className="bg-accent text-accent-foreground">
+            <Card className="border-[#6ee7b7]/25">
               <CardHeader>
                 <CardTitle>{pl.match.whatWorksHeading}</CardTitle>
               </CardHeader>
@@ -184,14 +185,17 @@ export default async function ProjectPage(props: PageProps<"/projekty/[slug]">) 
                 <ul className="space-y-2 text-sm">
                   {project.whatWorks.map((item) => (
                     <li key={item} className="flex gap-2">
-                      <CircleCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <CircleCheck
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#6ee7b7]"
+                        aria-hidden="true"
+                      />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="border-[#f2b482]/25">
               <CardHeader>
                 <CardTitle>{pl.match.whatMissingHeading}</CardTitle>
               </CardHeader>
@@ -199,7 +203,10 @@ export default async function ProjectPage(props: PageProps<"/projekty/[slug]">) 
                 <ul className="space-y-2 text-sm">
                   {project.whatMissing.map((item) => (
                     <li key={item} className="flex gap-2">
-                      <CircleDashed className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <CircleDashed
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#f2b482]"
+                        aria-hidden="true"
+                      />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -296,72 +303,79 @@ export default async function ProjectPage(props: PageProps<"/projekty/[slug]">) 
             </Card>
           ) : null}
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{pl.projectCard.details}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <dl className="space-y-4 text-sm">
-                {project.tags.length > 0 ? (
+          <div className="pt-20">
+            <Card className="has-cat">
+              <PerchedCat name="tuxedo" />
+              <CardHeader>
+                <CardTitle>{pl.projectCard.details}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <dl className="space-y-4 text-sm">
+                  {project.tags.length > 0 ? (
+                    <div className="space-y-1">
+                      <dt className="font-medium text-muted-foreground">{pl.projectCard.tags}</dt>
+                      <dd>
+                        <TagList tags={project.tags} label={pl.projectCard.tags} />
+                      </dd>
+                    </div>
+                  ) : null}
                   <div className="space-y-1">
-                    <dt className="font-medium text-muted-foreground">{pl.projectCard.tags}</dt>
-                    <dd>
-                      <TagList tags={project.tags} label={pl.projectCard.tags} />
-                    </dd>
+                    <dt className="font-medium text-muted-foreground">{pl.projectCard.stack}</dt>
+                    <dd>{project.stack.join(", ")}</dd>
                   </div>
-                ) : null}
-                <div className="space-y-1">
-                  <dt className="font-medium text-muted-foreground">{pl.projectCard.stack}</dt>
-                  <dd>{project.stack.join(", ")}</dd>
-                </div>
-                <div className="space-y-1">
-                  <dt className="font-medium text-muted-foreground">{pl.projectCard.licence}</dt>
-                  <dd>{licence.kind === "unknown" ? project.licence : licence.name}</dd>
-                </div>
-                {project.github.stars !== null ? (
                   <div className="space-y-1">
-                    <dt className="font-medium text-muted-foreground">{pl.projectCard.github}</dt>
-                    <dd>{pl.projectCard.stars(project.github.stars)}</dd>
+                    <dt className="font-medium text-muted-foreground">{pl.projectCard.licence}</dt>
+                    <dd>{licence.kind === "unknown" ? project.licence : licence.name}</dd>
                   </div>
-                ) : null}
-                {project.github.language ? (
+                  {project.github.stars !== null ? (
+                    <div className="space-y-1">
+                      <dt className="font-medium text-muted-foreground">{pl.projectCard.github}</dt>
+                      <dd>{pl.projectCard.stars(project.github.stars)}</dd>
+                    </div>
+                  ) : null}
+                  {project.github.language ? (
+                    <div className="space-y-1">
+                      <dt className="font-medium text-muted-foreground">
+                        {pl.projectCard.language}
+                      </dt>
+                      <dd>{project.github.language}</dd>
+                    </div>
+                  ) : null}
+                  {project.github.pushedAt ? (
+                    <div className="space-y-1">
+                      <dt className="font-medium text-muted-foreground">
+                        {pl.projectCard.lastActivity}
+                      </dt>
+                      <dd>{formatDate(project.github.pushedAt)}</dd>
+                    </div>
+                  ) : null}
                   <div className="space-y-1">
-                    <dt className="font-medium text-muted-foreground">{pl.projectCard.language}</dt>
-                    <dd>{project.github.language}</dd>
+                    <dt className="font-medium text-muted-foreground">{pl.projectCard.mode}</dt>
+                    <dd>{pl.modes[project.mode]}</dd>
                   </div>
-                ) : null}
-                {project.github.pushedAt ? (
                   <div className="space-y-1">
                     <dt className="font-medium text-muted-foreground">
-                      {pl.projectCard.lastActivity}
+                      {pl.projectCard.readiness}
                     </dt>
-                    <dd>{formatDate(project.github.pushedAt)}</dd>
+                    <dd>{pl.readiness[project.readiness]}</dd>
                   </div>
-                ) : null}
-                <div className="space-y-1">
-                  <dt className="font-medium text-muted-foreground">{pl.projectCard.mode}</dt>
-                  <dd>{pl.modes[project.mode]}</dd>
-                </div>
-                <div className="space-y-1">
-                  <dt className="font-medium text-muted-foreground">{pl.projectCard.readiness}</dt>
-                  <dd>{pl.readiness[project.readiness]}</dd>
-                </div>
-                <div className="space-y-1">
-                  <dt className="font-medium text-muted-foreground">{pl.projectCard.github}</dt>
-                  <dd>
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="break-all underline"
-                    >
-                      {project.repoFullName}
-                    </a>
-                  </dd>
-                </div>
-              </dl>
-            </CardContent>
-          </Card>
+                  <div className="space-y-1">
+                    <dt className="font-medium text-muted-foreground">{pl.projectCard.github}</dt>
+                    <dd>
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="break-all underline"
+                      >
+                        {project.repoFullName}
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+              </CardContent>
+            </Card>
+          </div>
 
           {fromGithub ? null : (
             <Card>
@@ -370,7 +384,7 @@ export default async function ProjectPage(props: PageProps<"/projekty/[slug]">) 
                 <CardDescription>{pl.projectCard.linkedinLead}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <blockquote className="whitespace-pre-line rounded-md border border-border bg-secondary p-3 text-sm text-secondary-foreground">
+                <blockquote className="whitespace-pre-line rounded-xl border border-white/15 bg-white/[0.04] p-3.5 text-sm text-foreground/90">
                   {project.linkedinText}
                 </blockquote>
                 <CopyLinkedinButton text={project.linkedinText} />
