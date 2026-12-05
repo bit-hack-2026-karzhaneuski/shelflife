@@ -1,0 +1,873 @@
+openapi: 3.1.0
+info:
+  title: ShelfLife API
+  version: 0.1.0
+  description: >
+    REST API for ShelfLife ("Nie marnuj — podaj dalej"): connects abandoned GitHub
+    projects with people who need simple digital tools via plain-language Polish AI matching.
+servers:
+  - url: /api
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Health check
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /repos:
+    get:
+      operationId: listMyRepos
+      summary: List authenticated author's GitHub repositories
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Optional substring filter on repository name or description
+      responses:
+        "200":
+          description: Author repositories
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RepoListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /projects/generate-card:
+    post:
+      operationId: generateProjectCard
+      summary: Inspect a GitHub repository and generate a Polish project card with AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateCardRequest"
+      responses:
+        "200":
+          description: Generated Polish project card draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedProjectCard"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /projects:
+    get:
+      operationId: listProjects
+      summary: List published projects in the public catalogue
+      parameters:
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: mode
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/HandoverMode"
+        - name: readiness
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ReadinessLevel"
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 12
+      responses:
+        "200":
+          description: Paginated project list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectListResponse"
+    post:
+      operationId: publishProject
+      summary: Publish a reviewed project card and store its vector embedding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectRequest"
+      responses:
+        "201":
+          description: Published project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /projects/{slug}:
+    get:
+      operationId: getProjectBySlug
+      summary: Get public project / experience card by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public project card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /match:
+    post:
+      operationId: matchProjects
+      summary: Match a plain-Polish need against published projects with AI gap analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchRequest"
+      responses:
+        "200":
+          description: Ranked project matches or honest no-match result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /requests:
+    post:
+      operationId: createRequest
+      summary: Submit a seeker request to a project author (no login required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRequestPayload"
+      responses:
+        "201":
+          description: Request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateRequestResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /inbox:
+    get:
+      operationId: listAuthorInbox
+      summary: List seeker requests for projects owned by the authenticated author
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/RequestStatus"
+      responses:
+        "200":
+          description: Author request inbox
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InboxResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /inbox/{id}:
+    patch:
+      operationId: updateInboxRequestStatus
+      summary: Update status of a request in the author's inbox
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRequestStatusPayload"
+      responses:
+        "200":
+          description: Updated inbox item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InboxItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /needs:
+    get:
+      operationId: listNeeds
+      summary: List open needs on the public Needs Board (text only, never exposes emails)
+      parameters:
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public needs list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NeedListResponse"
+    post:
+      operationId: createNeed
+      summary: Publish an unmet need to the public Needs Board (no login required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNeedPayload"
+      responses:
+        "201":
+          description: Need published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicNeed"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /needs/{id}/responses:
+    post:
+      operationId: respondToNeed
+      summary: Authenticated author responds "Mam rozwiązanie" to a public need
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNeedResponsePayload"
+      responses:
+        "201":
+          description: Author response recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicNeedResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  responses:
+    BadRequest:
+      description: Validation or malformed request error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    TooManyRequests:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    HandoverMode:
+      type: string
+      enum: [USE, CO_DEVELOP, TAKE_OVER]
+    ReadinessLevel:
+      type: string
+      enum: [PROTOTYPE, MVP, READY]
+    RequestStatus:
+      type: string
+      enum: [NEW, ACCEPTED, REJECTED]
+    NeedStatus:
+      type: string
+      enum: [OPEN, RESOLVED, CLOSED]
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+    HealthResponse:
+      type: object
+      required: [status, aiProvider, database]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        aiProvider:
+          type: string
+          enum: [vertex, mock]
+        database:
+          type: string
+          enum: [ok, error]
+
+    PublicAuthor:
+      type: object
+      required: [id, name, githubLogin, image]
+      properties:
+        id:
+          type: string
+        name:
+          type: ["string", "null"]
+        githubLogin:
+          type: ["string", "null"]
+        image:
+          type: ["string", "null"]
+
+    GitHubRepoSummary:
+      type: object
+      required:
+        [id, fullName, name, htmlUrl, description, language, stargazersCount, updatedAt, licence]
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        name:
+          type: string
+        htmlUrl:
+          type: string
+          format: uri
+        description:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        stargazersCount:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+        licence:
+          type: ["string", "null"]
+
+    RepoListResponse:
+      type: object
+      required: [repos]
+      properties:
+        repos:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubRepoSummary"
+
+    GenerateCardRequest:
+      type: object
+      required: [repoFullName]
+      properties:
+        repoFullName:
+          type: string
+          example: marek-dev/salon-book
+
+    GeneratedProjectCard:
+      type: object
+      required:
+        - repoFullName
+        - repoUrl
+        - title
+        - summary
+        - tags
+        - stack
+        - readiness
+        - whatWorks
+        - whatMissing
+        - linkedinText
+        - suggestedLicence
+        - suggestedMode
+      properties:
+        repoFullName:
+          type: string
+        repoUrl:
+          type: string
+          format: uri
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        stack:
+          type: array
+          items:
+            type: string
+        readiness:
+          $ref: "#/components/schemas/ReadinessLevel"
+        whatWorks:
+          type: array
+          items:
+            type: string
+        whatMissing:
+          type: array
+          items:
+            type: string
+        linkedinText:
+          type: string
+        suggestedLicence:
+          type: string
+        suggestedMode:
+          $ref: "#/components/schemas/HandoverMode"
+
+    CreateProjectRequest:
+      type: object
+      required:
+        - repoFullName
+        - repoUrl
+        - title
+        - summary
+        - tags
+        - stack
+        - readiness
+        - licence
+        - mode
+        - whatWorks
+        - whatMissing
+        - linkedinText
+      properties:
+        repoFullName:
+          type: string
+        repoUrl:
+          type: string
+          format: uri
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        stack:
+          type: array
+          items:
+            type: string
+        readiness:
+          $ref: "#/components/schemas/ReadinessLevel"
+        licence:
+          type: string
+        mode:
+          $ref: "#/components/schemas/HandoverMode"
+        whatWorks:
+          type: array
+          items:
+            type: string
+        whatMissing:
+          type: array
+          items:
+            type: string
+        linkedinText:
+          type: string
+
+    ProjectSummary:
+      type: object
+      required:
+        - id
+        - slug
+        - title
+        - summary
+        - tags
+        - stack
+        - readiness
+        - licence
+        - mode
+        - repoUrl
+        - repoFullName
+        - whatWorks
+        - whatMissing
+        - owner
+        - createdAt
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        stack:
+          type: array
+          items:
+            type: string
+        readiness:
+          $ref: "#/components/schemas/ReadinessLevel"
+        licence:
+          type: string
+        mode:
+          $ref: "#/components/schemas/HandoverMode"
+        repoUrl:
+          type: string
+          format: uri
+        repoFullName:
+          type: string
+        whatWorks:
+          type: array
+          items:
+            type: string
+        whatMissing:
+          type: array
+          items:
+            type: string
+        owner:
+          $ref: "#/components/schemas/PublicAuthor"
+        createdAt:
+          type: string
+          format: date-time
+
+    ProjectDetail:
+      allOf:
+        - $ref: "#/components/schemas/ProjectSummary"
+        - type: object
+          required: [linkedinText, updatedAt]
+          properties:
+            linkedinText:
+              type: string
+            updatedAt:
+              type: string
+              format: date-time
+
+    ProjectListResponse:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectSummary"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    MatchRequest:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+          minLength: 10
+          maxLength: 1000
+
+    MatchItem:
+      type: object
+      required: [project, score, coJuzMa, czegoBrakuje, explanation]
+      properties:
+        project:
+          $ref: "#/components/schemas/ProjectSummary"
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+        coJuzMa:
+          type: array
+          items:
+            type: string
+        czegoBrakuje:
+          type: array
+          items:
+            type: string
+        explanation:
+          type: string
+
+    SuggestedNeedDraft:
+      type: object
+      required: [title, description, tags]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    MatchResponse:
+      type: object
+      required: [query, matched, matches]
+      properties:
+        query:
+          type: string
+        matched:
+          type: boolean
+        matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/MatchItem"
+        suggestedNeed:
+          $ref: "#/components/schemas/SuggestedNeedDraft"
+
+    CreateRequestPayload:
+      type: object
+      required: [projectId, requesterName, requesterEmail, action, message, consent]
+      properties:
+        projectId:
+          type: string
+        requesterName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        requesterEmail:
+          type: string
+          format: email
+        action:
+          $ref: "#/components/schemas/HandoverMode"
+        message:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        consent:
+          type: boolean
+          const: true
+        website:
+          type: string
+          description: Hidden anti-spam honeypot field; must be empty
+
+    CreateRequestResponse:
+      type: object
+      required: [id, status, emailNotificationSent, createdAt]
+      properties:
+        id:
+          type: string
+        status:
+          $ref: "#/components/schemas/RequestStatus"
+        emailNotificationSent:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    InboxItem:
+      type: object
+      required:
+        - id
+        - projectId
+        - projectSlug
+        - projectTitle
+        - requesterName
+        - requesterEmail
+        - action
+        - message
+        - status
+        - emailNotificationSent
+        - createdAt
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        projectSlug:
+          type: string
+        projectTitle:
+          type: string
+        requesterName:
+          type: string
+        requesterEmail:
+          type: string
+          format: email
+        action:
+          $ref: "#/components/schemas/HandoverMode"
+        message:
+          type: string
+        status:
+          $ref: "#/components/schemas/RequestStatus"
+        emailNotificationSent:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    InboxResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InboxItem"
+
+    UpdateRequestStatusPayload:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/RequestStatus"
+
+    PublicNeedResponse:
+      type: object
+      required: [id, message, createdAt, author]
+      properties:
+        id:
+          type: string
+        message:
+          type: string
+        projectSlug:
+          type: ["string", "null"]
+        projectTitle:
+          type: ["string", "null"]
+        repoUrl:
+          type: ["string", "null"]
+        author:
+          $ref: "#/components/schemas/PublicAuthor"
+        createdAt:
+          type: string
+          format: date-time
+
+    PublicNeed:
+      type: object
+      required: [id, title, description, tags, status, responseCount, responses, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        status:
+          $ref: "#/components/schemas/NeedStatus"
+        responseCount:
+          type: integer
+        responses:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicNeedResponse"
+        createdAt:
+          type: string
+          format: date-time
+
+    NeedListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicNeed"
+
+    CreateNeedPayload:
+      type: object
+      required: [title, description]
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 140
+        description:
+          type: string
+          minLength: 15
+          maxLength: 2000
+        tags:
+          type: array
+          items:
+            type: string
+        contactEmail:
+          type: string
+          format: email
+          description: Optional private email (never exposed publicly)
+        website:
+          type: string
+          description: Hidden anti-spam honeypot field; must be empty
+
+    CreateNeedResponsePayload:
+      type: object
+      required: [message]
+      properties:
+        projectId:
+          type: string
+        repoUrl:
+          type: string
+          format: uri
+        message:
+          type: string
+          minLength: 10
+          maxLength: 1000
