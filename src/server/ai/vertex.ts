@@ -25,6 +25,8 @@ function normalizeUnitVector(values: number[]): number[] {
 export class GoogleGenAiProvider implements AiProvider {
   public readonly name: "gemini" | "vertex";
   private readonly client: GoogleGenAI;
+  /** Embeddings may live in another Vertex region than the text model (e.g. text only in "global"). */
+  private readonly embedClient: GoogleGenAI;
   private readonly config: AiConfig;
 
   constructor(config: AiConfig) {
@@ -35,6 +37,7 @@ export class GoogleGenAiProvider implements AiProvider {
       }
       this.name = "gemini";
       this.client = new GoogleGenAI({ apiKey: config.apiKey });
+      this.embedClient = this.client;
       return;
     }
     if (!config.project) {
@@ -46,6 +49,11 @@ export class GoogleGenAiProvider implements AiProvider {
       project: config.project,
       location: config.location,
     });
+    const embedLocation = process.env.GOOGLE_CLOUD_EMBEDDING_LOCATION?.trim();
+    this.embedClient =
+      embedLocation && embedLocation !== config.location
+        ? new GoogleGenAI({ vertexai: true, project: config.project, location: embedLocation })
+        : this.client;
   }
 
   /**
@@ -81,7 +89,7 @@ export class GoogleGenAiProvider implements AiProvider {
   }
 
   async embed(text: string, taskType: EmbedTaskType = "RETRIEVAL_DOCUMENT"): Promise<number[]> {
-    const response = await this.client.models.embedContent({
+    const response = await this.embedClient.models.embedContent({
       model: this.config.embeddingModel,
       contents: text,
       config: {
