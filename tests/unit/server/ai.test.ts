@@ -91,3 +91,18 @@ describe("AI layer", () => {
     expect(() => toPgVectorLiteral([Number.NaN])).toThrow();
   });
 });
+
+describe("Gemini API key provider", () => {
+  it("selects the gemini provider with an API key", async () => {
+    const { getAiConfig, getAiProvider } = await import("@/server/ai");
+    const env = { AI_PROVIDER: "gemini", GEMINI_API_KEY: " test-key " };
+    expect(getAiConfig(env)).toMatchObject({ provider: "gemini", apiKey: "test-key" });
+    expect(getAiProvider(env).name).toBe("gemini");
+  });
+
+  it("fails fast without a key and falls back to mock for unknown providers", async () => {
+    const { getAiProvider } = await import("@/server/ai");
+    expect(() => getAiProvider({ AI_PROVIDER: "gemini" })).toThrow(/GEMINI_API_KEY/);
+    expect(getAiProvider({ AI_PROVIDER: "openai" }).name).toBe("mock");
+  });
+});

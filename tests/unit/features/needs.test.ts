@@ -1,5 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
+
+// The /potrzeby page is a server component reading the database and the session — stub them.
+vi.mock("@/server/needs", () => ({ listOpenNeeds: vi.fn(async () => []) }));
+vi.mock("@/server/session", () => ({ getCurrentAuthor: vi.fn(async () => null) }));
+vi.mock("@/server/projects", () => ({ listOwnerProjects: vi.fn(async () => []) }));
+vi.mock("@/features/auth/SignInButtons", () => ({ SignInButtons: () => null }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
 import NeedsPage from "@/app/(pages)/potrzeby/page";
 import { pl } from "@/features/i18n/pl";
 import { emptyDraft, listNeeds, publishNeed } from "@/features/needs/needs";
@@ -20,6 +29,8 @@ const created = {
   title: payload.title,
   description: payload.description,
   tags: payload.tags,
+  subcategories: [],
+  audiences: [],
   status: "OPEN",
   responseCount: 0,
   responses: [],
@@ -42,22 +53,32 @@ it("loads an empty board and returns only open needs, newest first", async () =>
   expect(fetch).toHaveBeenCalledWith("/api/needs", { signal, cache: "no-store" });
 });
 
-it("prefills only the draft fields and makes no publication request on entry", async () => {
+it("prefills only the draft fields from search and makes no publication request on entry", async () => {
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
+  // The board takes a draft from an unmatched search (`tytul`, `opis`); other params are ignored.
   const searchParams = Promise.resolve({
-    ...payload,
-    tags: payload.tags,
+    tytul: payload.title,
+    opis: payload.description,
     contactEmail: "prywatny@example.com",
     website: "bot",
   });
-  const markup = renderToStaticMarkup(await NeedsPage({ searchParams }));
+  const markup = renderToStaticMarkup(
+    await NeedsPage({ params: Promise.resolve({}), searchParams }),
+  );
   expect(markup).toContain('value="Grafik sal"');
   expect(markup).toContain("Prosty grafik rezerwacji sal.");
-  expect(markup).toContain('value="sale, NGO"');
   expect(markup).not.toContain("prywatny@example.com");
   expect(markup).not.toContain('value="bot"');
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("without a draft from search, the board asks to describe the need in the search first", async () => {
+  const markup = renderToStaticMarkup(
+    await NeedsPage({ params: Promise.resolve({}), searchParams: Promise.resolve({}) }),
+  );
+  expect(markup).toContain(pl.needs.addViaSearchTitle);
+  expect(markup).not.toContain('name="title"');
 });
 
 it("validates empty drafts and lets the same draft be retried after a failed POST", async () => {

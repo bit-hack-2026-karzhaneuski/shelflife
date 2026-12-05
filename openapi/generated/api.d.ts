@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/taxonomy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fixed categories, subcategories, audiences and licences used to classify projects and needs */
+        get: operations["getTaxonomy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/generate-card": {
         parameters: {
             query?: never;
@@ -87,6 +104,76 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Edit, publish or hide the author's own project (drafts included) */
+        patch: operations["updateProject"];
+        trace?: never;
+    };
+    "/projects/{slug}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The GitHub owner of a harvested repository takes over its card */
+        post: operations["claimProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{slug}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a screenshot / photo for the author's own project (JPG, PNG, WebP; max 6) */
+        post: operations["uploadProjectMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{slug}/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an image (owner only) */
+        delete: operations["deleteProjectMedia"];
+        options?: never;
+        head?: never;
+        /** Change alt text, make cover or move an image (owner only) */
+        patch: operations["updateProjectMedia"];
+        trace?: never;
+    };
+    "/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Image bytes. Images of unpublished projects are served only to the owner. */
+        get: operations["getMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -101,6 +188,40 @@ export interface paths {
         put?: never;
         /** Match a plain-Polish need against published projects with AI gap analysis */
         post: operations["matchProjects"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/match/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Live GitHub search for a need the catalogue covers poorly; fitting repos join the catalogue */
+        post: operations["discoverOnGitHub"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One turn with the seeker assistant — asks about criteria and recommends real projects */
+        post: operations["chatWithAssistant"];
         delete?: never;
         options?: never;
         head?: never;
@@ -205,6 +326,50 @@ export interface components {
         RequestStatus: "NEW" | "ACCEPTED" | "REJECTED";
         /** @enum {string} */
         NeedStatus: "OPEN" | "RESOLVED" | "CLOSED";
+        /**
+         * @description AUTHOR — published by a signed-in author; GITHUB — harvested from GitHub, author not on ShelfLife.
+         * @enum {string}
+         */
+        ProjectSource: "AUTHOR" | "GITHUB";
+        /**
+         * @description komercyjnie — commercial use allowed; swobodna — permissive / public domain; copyleft — shared changes must stay open.
+         * @enum {string}
+         */
+        LicenceFilter: "komercyjnie" | "swobodna" | "copyleft";
+        /** @description Subcategory slugs from the fixed taxonomy. */
+        SubcategorySlugs: string[];
+        /** @description Audience slugs from the fixed taxonomy. */
+        AudienceSlugs: string[];
+        GitHubStats: {
+            ownerLogin: string | null;
+            stars: number | null;
+            language: string | null;
+            topics: string[];
+            /** Format: date-time */
+            pushedAt: string | null;
+        };
+        TaxonomySubcategory: {
+            slug: string;
+            name: string;
+        };
+        TaxonomyCategory: {
+            slug: string;
+            name: string;
+            description: string;
+            subcategories: components["schemas"]["TaxonomySubcategory"][];
+        };
+        TaxonomyLicence: {
+            spdx: string;
+            name: string;
+            commercialUse: boolean;
+            shareChanges: boolean;
+            attributionRequired: boolean;
+        };
+        TaxonomyResponse: {
+            categories: components["schemas"]["TaxonomyCategory"][];
+            audiences: components["schemas"]["TaxonomySubcategory"][];
+            licences: components["schemas"]["TaxonomyLicence"][];
+        };
         ErrorResponse: {
             error: string;
             details?: {
@@ -215,7 +380,7 @@ export interface components {
             /** @enum {string} */
             status: "ok" | "degraded";
             /** @enum {string} */
-            aiProvider: "vertex" | "mock";
+            aiProvider: "gemini" | "vertex" | "mock";
             /** @enum {string} */
             database: "ok" | "error";
         };
@@ -252,11 +417,17 @@ export interface components {
             title: string;
             summary: string;
             tags: string[];
+            subcategories: components["schemas"]["SubcategorySlugs"];
+            audiences: components["schemas"]["AudienceSlugs"];
+            /** @description SPDX id declared in the repository (wins over any suggestion). */
+            repoLicence: string | null;
+            github: components["schemas"]["GitHubStats"];
             stack: string[];
             readiness: components["schemas"]["ReadinessLevel"];
             whatWorks: string[];
             whatMissing: string[];
             linkedinText: string;
+            /** @description SPDX licence id, or NOASSERTION. */
             suggestedLicence: string;
             suggestedMode: components["schemas"]["HandoverMode"];
         };
@@ -266,14 +437,75 @@ export interface components {
             repoUrl: string;
             title: string;
             summary: string;
-            tags: string[];
+            tags?: string[];
             stack: string[];
             readiness: components["schemas"]["ReadinessLevel"];
+            /** @description SPDX licence id, or NOASSERTION. */
             licence: string;
             mode: components["schemas"]["HandoverMode"];
             whatWorks: string[];
             whatMissing: string[];
             linkedinText: string;
+            subcategories: components["schemas"]["SubcategorySlugs"];
+            audiences?: components["schemas"]["AudienceSlugs"];
+            description?: string;
+            requirements?: string[];
+            /** @description YouTube, Vimeo or Loom link. */
+            videoUrl?: string | null;
+            /** Format: uri */
+            demoUrl?: string | null;
+            /**
+             * @description false saves a draft (visible only to the author) so photos can be added first.
+             * @default true
+             */
+            published: boolean;
+        };
+        /** @description Any subset of editable fields; omitted fields stay unchanged. */
+        UpdateProjectRequest: {
+            title?: string;
+            summary?: string;
+            description?: string;
+            requirements?: string[];
+            videoUrl?: string | null;
+            demoUrl?: string | null;
+            tags?: string[];
+            subcategories?: components["schemas"]["SubcategorySlugs"];
+            audiences?: components["schemas"]["AudienceSlugs"];
+            stack?: string[];
+            readiness?: components["schemas"]["ReadinessLevel"];
+            licence?: string;
+            mode?: components["schemas"]["HandoverMode"];
+            whatWorks?: string[];
+            whatMissing?: string[];
+            linkedinText?: string;
+            published?: boolean;
+        };
+        ProjectMediaItem: {
+            id: string;
+            url: string;
+            alt: string;
+            width: number;
+            height: number;
+        };
+        ProjectMediaList: {
+            items: components["schemas"]["ProjectMediaItem"][];
+        };
+        UpdateMediaRequest: {
+            alt?: string;
+            /** @enum {boolean} */
+            makeCover?: true;
+            /** @enum {string} */
+            move?: "up" | "down";
+        };
+        /** @description First uploaded photo, otherwise GitHub's generated repository preview. */
+        ProjectCover: {
+            /** @enum {string} */
+            kind: "upload" | "github";
+            id: string | null;
+            url: string;
+            alt: string;
+            width: number;
+            height: number;
         };
         ProjectSummary: {
             id: string;
@@ -290,12 +522,26 @@ export interface components {
             repoFullName: string;
             whatWorks: string[];
             whatMissing: string[];
-            owner: components["schemas"]["PublicAuthor"];
+            /** @description Null for projects harvested from GitHub whose author is not on ShelfLife. */
+            owner: components["schemas"]["PublicAuthor"] | null;
             /** Format: date-time */
             createdAt: string;
+            subcategories: components["schemas"]["SubcategorySlugs"];
+            audiences: components["schemas"]["AudienceSlugs"];
+            source: components["schemas"]["ProjectSource"];
+            github: components["schemas"]["GitHubStats"];
+            cover: components["schemas"]["ProjectCover"];
         };
         ProjectDetail: components["schemas"]["ProjectSummary"] & {
             linkedinText: string;
+            description: string;
+            requirements: string[];
+            videoUrl: string | null;
+            /** @description Privacy-friendly embed URL (youtube-nocookie, Vimeo dnt, Loom). */
+            videoEmbedUrl: string | null;
+            demoUrl: string | null;
+            media: components["schemas"]["ProjectMediaItem"][];
+            published: boolean;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -307,6 +553,18 @@ export interface components {
         };
         MatchRequest: {
             query: string;
+            filters?: components["schemas"]["MatchFilters"];
+        };
+        /** @description Optional hard filters applied before semantic ranking. */
+        MatchFilters: {
+            category?: string;
+            audience?: string;
+            licence?: components["schemas"]["LicenceFilter"];
+        };
+        /** @description How the AI understood the query in terms of the fixed taxonomy. */
+        MatchInterpretation: {
+            subcategories: components["schemas"]["SubcategorySlugs"];
+            audiences: components["schemas"]["AudienceSlugs"];
         };
         MatchItem: {
             project: components["schemas"]["ProjectSummary"];
@@ -314,17 +572,62 @@ export interface components {
             coJuzMa: string[];
             czegoBrakuje: string[];
             explanation: string;
+            matchedSubcategories: components["schemas"]["SubcategorySlugs"];
+            matchedAudiences: components["schemas"]["AudienceSlugs"];
         };
         SuggestedNeedDraft: {
             title: string;
             description: string;
             tags: string[];
+            subcategories: components["schemas"]["SubcategorySlugs"];
+            audiences: components["schemas"]["AudienceSlugs"];
         };
         MatchResponse: {
             query: string;
+            interpretation: components["schemas"]["MatchInterpretation"];
             matched: boolean;
             matches: components["schemas"]["MatchItem"][];
             suggestedNeed?: components["schemas"]["SuggestedNeedDraft"];
+        };
+        GitHubDiscoveryResponse: components["schemas"]["MatchResponse"] & {
+            /** @description false when discovery is disabled or no search phrase could be built */
+            searchedGitHub: boolean;
+            discovered: number;
+        };
+        ChatMessage: {
+            /** @enum {string} */
+            role: "user" | "assistant";
+            content: string;
+        };
+        ChatRequest: {
+            /** @description Whole conversation so far (the server keeps no chat state); the last one is the user's. */
+            messages: components["schemas"]["ChatMessage"][];
+            /** @description Honeypot — must stay empty. */
+            website?: string;
+        };
+        /** @description What the assistant searched for, shown to the seeker for transparency. */
+        ChatCriteria: {
+            query: string;
+            category: string | null;
+            audience: string | null;
+            commercial: boolean;
+            /** @description Minimum readiness the seeker accepts. */
+            readiness: components["schemas"]["ReadinessLevel"] | null;
+        };
+        ChatPick: {
+            project: components["schemas"]["ProjectSummary"];
+            reason: string;
+            score: number;
+        };
+        ChatResponse: {
+            reply: string;
+            picks: components["schemas"]["ChatPick"][];
+            /** @description Short quick replies the seeker can click. */
+            suggestions: string[];
+            criteria: components["schemas"]["ChatCriteria"] | null;
+            foundOnGitHub: boolean;
+            /** @description Nothing fits — suggest publishing the need. */
+            offerNeed: boolean;
         };
         CreateRequestPayload: {
             projectId: string;
@@ -381,6 +684,8 @@ export interface components {
             title: string;
             description: string;
             tags: string[];
+            subcategories: components["schemas"]["SubcategorySlugs"];
+            audiences: components["schemas"]["AudienceSlugs"];
             status: components["schemas"]["NeedStatus"];
             responseCount: number;
             responses: components["schemas"]["PublicNeedResponse"][];
@@ -394,6 +699,9 @@ export interface components {
             title: string;
             description: string;
             tags?: string[];
+            /** @description Optional — classified automatically from the text when omitted. */
+            subcategories?: components["schemas"]["SubcategorySlugs"];
+            audiences?: components["schemas"]["AudienceSlugs"];
             /**
              * Format: email
              * @description Optional private email (never exposed publicly)
@@ -498,6 +806,26 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
+    getTaxonomy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ShelfLife taxonomy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxonomyResponse"];
+                };
+            };
+        };
+    };
     generateProjectCard: {
         parameters: {
             query?: never;
@@ -528,7 +856,16 @@ export interface operations {
     listProjects: {
         parameters: {
             query?: {
+                /** @description Free-form keyword (legacy). Prefer the taxonomy filters below. */
                 tag?: string;
+                /** @description Category slug from the fixed taxonomy (`GET /taxonomy`). */
+                category?: string;
+                /** @description Subcategory slug from the fixed taxonomy. */
+                subcategory?: string;
+                /** @description Audience slug from the fixed taxonomy. */
+                audience?: string;
+                licence?: components["schemas"]["LicenceFilter"];
+                source?: components["schemas"]["ProjectSource"];
                 mode?: components["schemas"]["HandoverMode"];
                 readiness?: components["schemas"]["ReadinessLevel"];
                 q?: string;
@@ -601,6 +938,183 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    updateProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated project */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    claimProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Card claimed — the author can now edit it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        slug: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Only the repository owner on GitHub can claim the card */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    uploadProjectMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    alt: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Stored image */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMediaItem"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteProjectMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Remaining images */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMediaList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateProjectMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMediaRequest"];
+            };
+        };
+        responses: {
+            /** @description Images in their new order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMediaList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                    "image/webp": unknown;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
     matchProjects: {
         parameters: {
             query?: never;
@@ -625,6 +1139,76 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    discoverOnGitHub: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Matches found on GitHub right now (possibly none) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubDiscoveryResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description GitHub or AI unavailable */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    chatWithAssistant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Assistant reply, possibly with project picks */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description AI unavailable */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     createRequest: {
@@ -710,6 +1294,8 @@ export interface operations {
         parameters: {
             query?: {
                 tag?: string;
+                category?: string;
+                audience?: string;
             };
             header?: never;
             path?: never;

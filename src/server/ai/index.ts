@@ -1,6 +1,6 @@
 import { MockAiProvider } from "./mock";
 import { getAiConfig, type AiProvider } from "./types";
-import { VertexAiProvider } from "./vertex";
+import { GoogleGenAiProvider } from "./vertex";
 
 export {
   DEFAULT_EMBEDDING_DIM,
@@ -15,14 +15,14 @@ export {
   type GenerateJsonOptions,
 } from "./types";
 export { MockAiProvider } from "./mock";
-export { VertexAiProvider } from "./vertex";
+export { GoogleGenAiProvider, VertexAiProvider } from "./vertex";
 
 export function getAiProvider(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): AiProvider {
   const config = getAiConfig(env);
-  if (config.provider === "vertex") {
-    return new VertexAiProvider(config);
+  if (config.provider === "vertex" || config.provider === "gemini") {
+    return new GoogleGenAiProvider(config);
   }
   return new MockAiProvider(config.embeddingDim);
 }

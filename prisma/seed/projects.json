@@ -28,7 +28,9 @@
         "Płatności online i zadatki przy rezerwacji",
         "Eksport zestawień do księgowości"
       ],
-      "linkedinText": "Odkurzyłem swój studencki projekt SalonBook — prosty kalendarz rezerwacji i kartotekę klientek dla małego salonu kosmetycznego! Zamiast leżeć w zapomnianym repozytorium na GitHubie, trafia za darmo na ShelfLife. Szukam współautora lub właścicielki gabinetu, z którą dopracujemy brakujące przypomnienia SMS. #NieMarnujPodajDalej #ShelfLife #OpenSource"
+      "linkedinText": "Odkurzyłem swój studencki projekt SalonBook — prosty kalendarz rezerwacji i kartotekę klientek dla małego salonu kosmetycznego! Zamiast leżeć w zapomnianym repozytorium na GitHubie, trafia za darmo na ShelfLife. Szukam współautora lub właścicielki gabinetu, z którą dopracujemy brakujące przypomnienia SMS. #NieMarnujPodajDalej #ShelfLife #OpenSource",
+      "subcategories": ["rezerwacje-wizyt", "kartoteka-klientow"],
+      "audiences": ["uroda", "mikrofirmy"]
     },
     {
       "slug": "terminarz-studio-wizyty",
@@ -51,7 +53,9 @@
         "Cennik usług i przypisywanie czasu trwania",
         "Powiadomienia e-mail i SMS"
       ],
-      "linkedinText": "Projekt Terminarz Studio powstał w weekend na uczelni i wciąż świetnie sprawdza się jako prosty grafik wizyt. Oddaję go na licencji MIT na ShelfLife w trybie Weź i używaj! #NieMarnujPodajDalej #ShelfLife"
+      "linkedinText": "Projekt Terminarz Studio powstał w weekend na uczelni i wciąż świetnie sprawdza się jako prosty grafik wizyt. Oddaję go na licencji MIT na ShelfLife w trybie Weź i używaj! #NieMarnujPodajDalej #ShelfLife",
+      "subcategories": ["rezerwacje-wizyt", "grafik-pracy"],
+      "audiences": ["uroda", "mikrofirmy"]
     },
     {
       "slug": "lapka-adopcje-schronisko",
@@ -73,7 +77,9 @@
         "Grafik dyżurów dla wolontariuszy",
         "Automatyczne publikowanie ogłoszeń w mediach społecznościowych"
       ],
-      "linkedinText": "Stworzyliśmy Łapkę na hackathonie dla lokalnego schroniska — oddam projekt w opiekę komuś, kto chce go dalej rozwijać dla fundacji prozwierzęcych! #NieMarnujPodajDalej #ShelfLife"
+      "linkedinText": "Stworzyliśmy Łapkę na hackathonie dla lokalnego schroniska — oddam projekt w opiekę komuś, kto chce go dalej rozwijać dla fundacji prozwierzęcych! #NieMarnujPodajDalej #ShelfLife",
+      "subcategories": ["zwierzeta", "wolontariat"],
+      "audiences": ["ngo"]
     },
     {
       "slug": "korepetytor-rozliczenia-lekcji",
@@ -95,7 +101,9 @@
         "Wystawianie rachunków PDF dla rodziców",
         "Synchronizacja z Kalendarzem Google"
       ],
-      "linkedinText": "Udostępniam za darmo KorepetytorNotes na ShelfLife — prosty dziennik lekcji i rozliczeń dla korepetytorów. Bierzcie i używajcie! #NieMarnujPodajDalej #ShelfLife"
+      "linkedinText": "Udostępniam za darmo KorepetytorNotes na ShelfLife — prosty dziennik lekcji i rozliczeń dla korepetytorów. Bierzcie i używajcie! #NieMarnujPodajDalej #ShelfLife",
+      "subcategories": ["lekcje-kursy", "budzet-rozliczenia"],
+      "audiences": ["edukacja", "mikrofirmy"]
     },
     {
       "slug": "piekarnia-zamowienia-przedplata",
@@ -117,7 +125,9 @@
         "Płatności BLIK przy składaniu zamówienia",
         "Powiadomienia SMS o gotowości paczki"
       ],
-      "linkedinText": "ChlebNaZamówienie to projekt z zajęć webowych, który może pomóc lokalnej piekarni ogarnąć weekendowe zapisy. Dostępny za darmo na ShelfLife! #NieMarnujPodajDalej #ShelfLife"
+      "linkedinText": "ChlebNaZamówienie to projekt z zajęć webowych, który może pomóc lokalnej piekarni ogarnąć weekendowe zapisy. Dostępny za darmo na ShelfLife! #NieMarnujPodajDalej #ShelfLife",
+      "subcategories": ["zamowienia", "cennik-menu"],
+      "audiences": ["gastronomia", "mikrofirmy"]
     },
     {
       "slug": "liga-osiedlowa-terminarz",
@@ -139,7 +149,9 @@
         "Obsługa fazy pucharowej (drabinka)",
         "Zgłaszanie składów meczowych przez kapitanów"
       ],
-      "linkedinText": "Organizujesz amatorską ligę sportową w swojej dzielnicy? LigaOsiedlowa z mojego GitHuba jest gotowa do użycia za darmo na ShelfLife! #NieMarnujPodajDalej #ShelfLife"
+      "linkedinText": "Organizujesz amatorską ligę sportową w swojej dzielnicy? LigaOsiedlowa z mojego GitHuba jest gotowa do użycia za darmo na ShelfLife! #NieMarnujPodajDalej #ShelfLife",
+      "subcategories": ["terminarze-rozgrywek", "wydarzenia"],
+      "audiences": ["sport", "wspolnoty"]
     },
     {
       "slug": "warsztat-karta-zlecenia",
@@ -161,7 +173,9 @@
         "Drukowanie protokołu przyjęcia pojazdu do PDF",
         "Automatyczny SMS do klienta po zakończeniu naprawy"
       ],
-      "linkedinText": "WarsztatKarta powstała jako praca inżynierska — dziś oddaję ją w opiekę na ShelfLife, żeby pomogła małym warsztatom wyjść z papierowych zeszytów. #NieMarnujPodajDalej #ShelfLife"
+      "linkedinText": "WarsztatKarta powstała jako praca inżynierska — dziś oddaję ją w opiekę na ShelfLife, żeby pomogła małym warsztatom wyjść z papierowych zeszytów. #NieMarnujPodajDalej #ShelfLife",
+      "subcategories": ["serwis-zlecenia", "kartoteka-klientow"],
+      "audiences": ["uslugi-lokalne", "mikrofirmy"]
     },
     {
       "slug": "wspolnota-tablica-usterek",
@@ -172,7 +186,7 @@
       "tags": ["wspólnota", "mieszkańcy", "usterki", "społeczność"],
       "stack": ["Next.js", "TypeScript", "PostgreSQL"],
       "readiness": "PROTOTYPE",
-      "licence": "BSD-3",
+      "licence": "BSD-3-Clause",
       "mode": "CO_DEVELOP",
       "whatWorks": [
         "Zgłaszanie usterek z podziałem na klatki i kategorie",
@@ -183,7 +197,34 @@
         "Dodawanie zdjęć usterek bezpośrednio z telefonu",
         "Głosowania online nad uchwałami wspólnoty"
       ],
-      "linkedinText": "Masz ochotę rozwinąć narzędzie dla lokalnych wspólnot mieszkaniowych? WspólnotaOK szuka współautora na ShelfLife! #NieMarnujPodajDalej #ShelfLife"
+      "linkedinText": "Masz ochotę rozwinąć narzędzie dla lokalnych wspólnot mieszkaniowych? WspólnotaOK szuka współautora na ShelfLife! #NieMarnujPodajDalej #ShelfLife",
+      "subcategories": ["zgloszenia-usterek", "ogloszenia"],
+      "audiences": ["wspolnoty"]
+    },
+    {
+      "slug": "takenote-notatki-markdown",
+      "repoFullName": "taniarascia/takenote",
+      "repoUrl": "https://github.com/taniarascia/takenote",
+      "title": "TakeNote — notatnik Markdown w przeglądarce",
+      "summary": "Prosty notatnik do pisania i porządkowania notatek w formacie Markdown, działający w przeglądarce. Przydaje się zespołom i organizacjom do prowadzenia wspólnej bazy wiedzy, procedur i notatek ze spotkań.",
+      "tags": ["notatki", "baza wiedzy", "markdown"],
+      "subcategories": ["baza-wiedzy"],
+      "audiences": ["ngo"],
+      "stack": ["React", "TypeScript", "Redux"],
+      "readiness": "MVP",
+      "licence": "MIT",
+      "mode": "USE",
+      "whatWorks": [
+        "Pisanie notatek w Markdown z podglądem",
+        "Kategorie i ulubione notatki",
+        "Działa w przeglądarce bez instalacji"
+      ],
+      "whatMissing": [
+        "Współdzielenie notatek w zespole",
+        "Logowanie i synchronizacja między urządzeniami"
+      ],
+      "linkedinText": "Znalazłem na ShelfLife darmowy notatnik Markdown z GitHuba — świetny na bazę wiedzy dla małej organizacji. #NieMarnujPodajDalej #ShelfLife",
+      "source": "GITHUB"
     }
   ],
   "needs": [
@@ -191,25 +232,33 @@
       "title": "Rezerwacja sali w osiedlowym domu kultury",
       "description": "Prowadzimy mały dom kultury na osiedlu i mamy trzy salki na warsztaty, próby zespołów i spotkania mieszkańców. Szukamy prostego kalendarza online, żeby instruktorzy widzieli wolne terminy bez ciągłego dzwonienia.",
       "tags": ["społeczność", "kalendarz", "rezerwacje", "kultura"],
-      "withDemoResponse": true
+      "withDemoResponse": true,
+      "subcategories": ["rezerwacje-sal"],
+      "audiences": ["kultura", "wspolnoty"]
     },
     {
       "title": "Ewidencja sprzętu biwakowego dla drużyny harcerskiej",
       "description": "Przed każdym obozem gubimy się w papierowej liście namiotów, karimat i menażek wypożyczanych harcerzom. Przydałaby się prosta aplikacja do odhaczania kto co wypożyczył i w jakim stanie oddał.",
       "tags": ["harcerstwo", "NGO", "wypożyczalnia", "sprzęt"],
-      "withDemoResponse": false
+      "withDemoResponse": false,
+      "subcategories": ["wypozyczalnia", "inwentarz"],
+      "audiences": ["ngo"]
     },
     {
       "title": "Archiwum nut i nagrań prób dla lokalnego chóru",
       "description": "Nasz amatorski chór ma ponad 40 osób i kilkadziesiąt utworów w PDF oraz nagrania głosów na dyktafonie. Chcielibyśmy prosty katalog po tytule i głosie (sopran, alt, tenor, bas), łatwy w obsłudze dla seniorów.",
       "tags": ["kultura", "chór", "seniorzy", "archiwum"],
-      "withDemoResponse": false
+      "withDemoResponse": false,
+      "subcategories": ["galeria-media", "dokumenty-archiwum"],
+      "audiences": ["kultura"]
     },
     {
       "title": "Grafik zbiórek i wydawania paczek dla lokalnego banku żywności",
       "description": "Koordynujemy kilkunastu wolontariuszy, którzy odbierają nadwyżki jedzenia ze sklepów i dzielą paczki dla potrzebujących rodzin. Potrzebujemy lekkiej tablicy zmian i listy punktów odbioru.",
       "tags": ["NGO", "wolontariat", "pomoc", "żywność"],
-      "withDemoResponse": false
+      "withDemoResponse": false,
+      "subcategories": ["zbiorki-darowizny", "wolontariat"],
+      "audiences": ["ngo"]
     }
   ]
 }

@@ -18,6 +18,10 @@ export interface InspectedRepo {
   language: string | null;
   topics: string[];
   licence: string | null;
+  ownerLogin: string;
+  ownerAvatar: string | null;
+  stars: number;
+  pushedAt: string | null;
   readme: string;
   fileTree: string[];
   manifests: Record<string, string>;
@@ -43,6 +47,11 @@ interface GitHubApiRepo {
   language: string | null;
   stargazers_count: number;
   updated_at: string;
+  pushed_at?: string | null;
+  default_branch?: string;
+  archived?: boolean;
+  fork?: boolean;
+  owner?: { login: string; avatar_url?: string };
   private: boolean;
   topics?: string[];
   license?: { spdx_id?: string | null } | null;
@@ -190,10 +199,107 @@ export async function inspectPublicRepo(
     description: repo.description,
     language: repo.language,
     topics: repo.topics ?? [],
-    licence:
-      repo.license?.spdx_id && repo.license.spdx_id !== "NOASSERTION" ? repo.license.spdx_id : null,
+    licence: repoLicenceId(repo),
+    ownerLogin: repo.owner?.login ?? repo.full_name.split("/")[0] ?? "",
+    ownerAvatar: repo.owner?.avatar_url ?? null,
+    stars: repo.stargazers_count,
+    pushedAt: repo.pushed_at ?? null,
     readme,
     fileTree,
     manifests,
   };
+}
+
+function repoLicenceId(repo: GitHubApiRepo): string | null {
+  const id = repo.license?.spdx_id;
+  return id && id !== "NOASSERTION" ? id : null;
+}
+
+/** A repository as returned by GitHub Search — enough metadata to card it without extra API calls. */
+export interface SearchedRepo {
+  fullName: string;
+  name: string;
+  htmlUrl: string;
+  description: string | null;
+  language: string | null;
+  topics: string[];
+  licence: string | null;
+  ownerLogin: string;
+  ownerAvatar: string | null;
+  stars: number;
+  pushedAt: string | null;
+  defaultBranch: string;
+  archived: boolean;
+  fork: boolean;
+}
+
+export class GitHubRateLimitError extends Error {
+  constructor(public readonly resetAt: Date | null) {
+    super("GitHub API rate limit exceeded.");
+  }
+}
+
+/** GitHub repository search (`/search/repositories`). Counts against the search rate limit only. */
+export async function searchRepositories(
+  query: string,
+  options: { perPage?: number; sort?: "stars" | "updated" | "best-match"; token?: string } = {},
+  fetchImpl: typeof fetch = fetch,
+): Promise<SearchedRepo[]> {
+  const params = new URLSearchParams({ q: query, per_page: String(options.perPage ?? 10) });
+  if (options.sort && options.sort !== "best-match") params.set("sort", options.sort);
+  const response = await fetchImpl(`${GITHUB_API_BASE}/search/repositories?${params}`, {
+    headers: buildHeaders(options.token),
+    cache: "no-store",
+  });
+  if (response.status === 403 || response.status === 429) {
+    const reset = Number(response.headers.get("x-ratelimit-reset"));
+    throw new GitHubRateLimitError(
+      Number.isFinite(reset) && reset > 0 ? new Date(reset * 1000) : null,
+    );
+  }
+  if (!response.ok) {
+    throw new Error(`GitHub search failed (${response.status}).`);
+  }
+  const body = (await response.json()) as { items?: GitHubApiRepo[] };
+  return (body.items ?? []).map((repo) => ({
+    fullName: repo.full_name,
+    name: repo.name,
+    htmlUrl: repo.html_url,
+    description: repo.description,
+    language: repo.language,
+    topics: repo.topics ?? [],
+    licence: repoLicenceId(repo),
+    ownerLogin: repo.owner?.login ?? repo.full_name.split("/")[0] ?? "",
+    ownerAvatar: repo.owner?.avatar_url ?? null,
+    stars: repo.stargazers_count,
+    pushedAt: repo.pushed_at ?? null,
+    defaultBranch: repo.default_branch ?? "main",
+    archived: Boolean(repo.archived),
+    fork: Boolean(repo.fork),
+  }));
+}
+
+/**
+ * Reads a repository README through the official REST API (`/repos/{repo}/readme`, raw media
+ * type). With GITHUB_TOKEN this allows 5000 requests/hour; returns "" when there is no README.
+ */
+export async function fetchReadme(
+  fullName: string,
+  token?: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<string> {
+  const headers = { ...(buildHeaders(token) as Record<string, string>) };
+  headers.Accept = "application/vnd.github.raw+json";
+  const response = await fetchImpl(`${GITHUB_API_BASE}/repos/${fullName}/readme`, {
+    headers,
+    cache: "no-store",
+  });
+  if (response.status === 403 || response.status === 429) {
+    const reset = Number(response.headers.get("x-ratelimit-reset"));
+    throw new GitHubRateLimitError(
+      Number.isFinite(reset) && reset > 0 ? new Date(reset * 1000) : null,
+    );
+  }
+  if (!response.ok) return "";
+  return (await response.text()).slice(0, MAX_README_CHARS);
 }
