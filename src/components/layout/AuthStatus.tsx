@@ -13,17 +13,24 @@ export async function AuthStatus() {
     return <SignInButtons redirectTo="/skrzynka" size="sm" />;
   }
 
+  const displayName = authorDisplayName(author);
+
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="text-muted-foreground">{pl.auth.signedInAs(authorDisplayName(author))}</span>
+    <div className="flex items-center gap-1.5 text-xs">
+      <span
+        className="max-w-[9.5rem] truncate text-muted-foreground"
+        title={pl.auth.signedInAs(displayName)}
+      >
+        {displayName}
+      </span>
       <form
         action={async () => {
           "use server";
           await signOut({ redirectTo: "/" });
         }}
       >
-        <Button type="submit" size="sm" variant="ghost">
-          <LogOut className="h-4 w-4" aria-hidden="true" />
+        <Button type="submit" size="sm" variant="ghost" className="px-2.5">
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           {pl.auth.signOut}
         </Button>
       </form>
