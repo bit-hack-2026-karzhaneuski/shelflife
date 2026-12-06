@@ -211,7 +211,7 @@ function Chat({ initial, persist }: { initial: UiMessage[]; persist: boolean }) 
 
       {tooLong ? <Alert variant="info">{pl.assistant.tooLong}</Alert> : null}
 
-      <div className="pt-20">
+      <div className="cat-clearance">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -277,7 +277,7 @@ function MessageBubble({ message }: { message: UiMessage }) {
     );
   }
   return (
-    <div className="glass w-full max-w-[95%] space-y-3 rounded-2xl px-4 py-3.5">
+    <div className="glass w-full space-y-3 rounded-2xl px-5 py-4">
       <span className="sr-only">{pl.assistant.bot}: </span>
       <p className="whitespace-pre-line">{message.content}</p>
       {message.criteria ? <CriteriaLine criteria={message.criteria} /> : null}

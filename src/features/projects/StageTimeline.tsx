@@ -15,7 +15,7 @@ export function StageTimeline({ readiness }: { readiness: ReadinessLevelValue })
             <li
               key={level}
               aria-current={current ? "step" : undefined}
-              className={`flex items-center justify-center rounded-xl border px-2 py-2 text-center text-sm transition-colors ${
+              className={`flex min-h-[3.25rem] items-center justify-center rounded-xl border px-2 py-2 text-center text-sm leading-tight transition-colors ${
                 current
                   ? "btn-chrome"
                   : reached

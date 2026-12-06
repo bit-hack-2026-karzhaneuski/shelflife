@@ -64,9 +64,9 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
             method="get"
             action="/potrzeby#otwarte-potrzeby"
             aria-label={pl.needs.filterLabel}
-            className="glass flex flex-wrap items-end gap-3 rounded-2xl p-4"
+            className="glass grid items-end gap-3 rounded-2xl p-4 sm:grid-cols-[1fr_1fr_auto]"
           >
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <Label htmlFor="needs-category">{pl.catalogue.categoryLabel}</Label>
               <Select id="needs-category" name="category" defaultValue={filters.category ?? ""}>
                 <option value="">{pl.catalogue.any}</option>
@@ -77,7 +77,7 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
                 ))}
               </Select>
             </div>
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <Label htmlFor="needs-audience">{pl.catalogue.audienceLabel}</Label>
               <Select id="needs-audience" name="audience" defaultValue={filters.audience ?? ""}>
                 <option value="">{pl.catalogue.any}</option>
@@ -88,7 +88,7 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
                 ))}
               </Select>
             </div>
-            <Button type="submit" variant="outline">
+            <Button type="submit" variant="outline" className="w-full sm:w-auto">
               {pl.catalogue.apply}
             </Button>
           </form>
@@ -173,7 +173,7 @@ export default async function NeedsBoardPage(props: PageProps<"/potrzeby">) {
         <section
           id="nowa-potrzeba"
           aria-labelledby="need-form-title"
-          className="scroll-mt-6 pt-24 lg:col-span-2 lg:pt-20"
+          className="cat-clearance scroll-mt-6 lg:col-span-2"
         >
           {fromSearch ? (
             <Card className="has-cat lg:sticky lg:top-32">

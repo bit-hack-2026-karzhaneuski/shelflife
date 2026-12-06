@@ -15,7 +15,7 @@ export function SignInPrompt({
   cat?: CatMascotName;
 }) {
   return (
-    <div className={cn("mx-auto max-w-2xl", cat && "pt-24")}>
+    <div className={cn("mx-auto max-w-2xl py-8 sm:py-14", cat && "cat-clearance")}>
       <Card className={cn(cat && "has-cat")}>
         {cat ? <PerchedCat name={cat} /> : null}
         <CardHeader>

@@ -403,6 +403,10 @@ select optgroup {
 }
 
 /* Perched Monochrome Panel Cat Mascots */
+.cat-clearance {
+  padding-top: 8.5rem;
+}
+
 .has-cat {
   position: relative;
   overflow: visible;

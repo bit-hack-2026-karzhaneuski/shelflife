@@ -45,21 +45,23 @@ export default async function HomePage() {
 
       <MatchSearch />
 
-      <div className="pt-20">
+      <div className="cat-clearance">
         <Card className="glass-featured has-cat">
           <PerchedCat name="glam" />
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MessagesSquare className="h-5 w-5 text-[#93c5fd]" aria-hidden="true" />
-              {pl.assistant.homeTitle}
-            </CardTitle>
-            <CardDescription>{pl.assistant.homeBody}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href="/asystent">{pl.assistant.homeCta}</Link>
-            </Button>
-          </CardContent>
+          <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-2xl space-y-1.5">
+              <CardTitle className="flex items-center gap-2">
+                <MessagesSquare className="h-5 w-5 text-[#93c5fd]" aria-hidden="true" />
+                {pl.assistant.homeTitle}
+              </CardTitle>
+              <CardDescription>{pl.assistant.homeBody}</CardDescription>
+            </div>
+            <div className="shrink-0">
+              <Button asChild size="lg">
+                <Link href="/asystent">{pl.assistant.homeCta}</Link>
+              </Button>
+            </div>
+          </div>
         </Card>
       </div>
 
@@ -80,7 +82,13 @@ export default async function HomePage() {
         {needs.length === 0 ? (
           <p className="glass rounded-2xl p-6 text-muted-foreground">{pl.home.needsEmpty}</p>
         ) : (
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ul
+            className={
+              needs.length <= 4
+                ? "grid gap-5 md:grid-cols-2"
+                : "grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+            }
+          >
             {needs.slice(0, HOME_NEEDS).map((need) => (
               <li key={need.id}>
                 <Card className="flex h-full flex-col">
@@ -88,7 +96,7 @@ export default async function HomePage() {
                     <CardTitle className="text-base">{need.title}</CardTitle>
                     <CardDescription className="line-clamp-3">{need.description}</CardDescription>
                   </CardHeader>
-                  <CardContent className="mt-auto space-y-2">
+                  <CardContent className="mt-auto space-y-2.5">
                     <TaxonomyBadges subcategories={need.subcategories} audiences={[]} />
                     <p className="text-xs text-muted-foreground">
                       {formatDate(need.createdAt)} · {pl.needs.responses(need.responseCount)}
@@ -101,18 +109,20 @@ export default async function HomePage() {
         )}
       </section>
 
-      <div className="pt-20">
+      <div className="cat-clearance">
         <Card className="has-cat">
           <PerchedCat name="daisy" />
-          <CardHeader>
-            <CardTitle>{pl.home.authorCardTitle}</CardTitle>
-            <CardDescription>{pl.home.authorCardDesc}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="secondary">
-              <Link href="/dodaj">{pl.home.authorCta}</Link>
-            </Button>
-          </CardContent>
+          <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-2xl space-y-1.5">
+              <CardTitle>{pl.home.authorCardTitle}</CardTitle>
+              <CardDescription>{pl.home.authorCardDesc}</CardDescription>
+            </div>
+            <div className="shrink-0">
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/dodaj">{pl.home.authorCta}</Link>
+              </Button>
+            </div>
+          </div>
         </Card>
       </div>
     </div>

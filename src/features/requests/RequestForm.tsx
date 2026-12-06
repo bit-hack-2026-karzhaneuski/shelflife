@@ -86,10 +86,10 @@ export function RequestForm({ projectId, projectMode }: RequestFormProps) {
               <label
                 key={value}
                 className={cn(
-                  "flex cursor-pointer flex-col gap-1 rounded-md border px-3 py-2.5 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-ring",
+                  "flex min-h-[3.5rem] cursor-pointer flex-col justify-center gap-1 rounded-xl border px-3.5 py-2.5 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
                   checked
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card",
+                    ? "btn-chrome"
+                    : "border-white/15 bg-white/[0.04] text-foreground hover:border-white/25 hover:bg-white/[0.07]",
                 )}
               >
                 <span className="flex items-center gap-2 font-semibold">

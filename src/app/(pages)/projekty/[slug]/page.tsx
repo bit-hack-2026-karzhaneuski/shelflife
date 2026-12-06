@@ -303,7 +303,7 @@ export default async function ProjectPage(props: PageProps<"/projekty/[slug]">) 
             </Card>
           ) : null}
 
-          <div className="pt-20">
+          <div className="cat-clearance">
             <Card className="has-cat">
               <PerchedCat name="tuxedo" />
               <CardHeader>

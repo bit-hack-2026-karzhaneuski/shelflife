@@ -127,7 +127,7 @@ export function ImportFlow() {
         ) : null}
       </div>
 
-      <div className="pt-20">
+      <div className="cat-clearance">
         <Card className="has-cat">
           <PerchedCat name="winking" />
           <CardContent className="space-y-4 pt-6">

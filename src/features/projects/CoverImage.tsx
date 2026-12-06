@@ -38,6 +38,7 @@ export function CoverImage({
       </div>
     );
   }
+  const isSquare = cover.width > 0 && cover.width === cover.height;
   return (
     <Image
       src={cover.url}
@@ -48,7 +49,10 @@ export function CoverImage({
       priority={priority}
       loading={priority ? undefined : "lazy"}
       onError={() => setFailed(true)}
-      className={className}
+      className={cn(
+        className,
+        isSquare && "object-contain bg-gradient-to-br from-white/[0.04] to-black/45 p-3",
+      )}
     />
   );
 }

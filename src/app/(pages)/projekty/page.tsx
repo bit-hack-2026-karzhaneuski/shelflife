@@ -117,120 +117,128 @@ export default async function CataloguePage(props: PageProps<"/projekty">) {
         ) : null}
       </nav>
 
-      <div className="pt-20">
+      <div className="cat-clearance">
         <form
           method="get"
           action="/projekty"
           aria-label={pl.catalogue.filtersLabel}
-          className="glass has-cat grid gap-4 rounded-[1.5rem] p-5 sm:grid-cols-2 lg:grid-cols-4"
+          className="glass has-cat space-y-4 rounded-[1.5rem] p-5"
         >
           <PerchedCat name="shark" />
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="catalogue-q">{pl.catalogue.searchLabel}</Label>
-            <Input
-              id="catalogue-q"
-              name="q"
-              type="search"
-              defaultValue={filters.q ?? ""}
-              placeholder={pl.catalogue.searchPlaceholder}
-            />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Label htmlFor="catalogue-q">{pl.catalogue.searchLabel}</Label>
+              <Input
+                id="catalogue-q"
+                name="q"
+                type="search"
+                defaultValue={filters.q ?? ""}
+                placeholder={pl.catalogue.searchPlaceholder}
+              />
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button type="submit">{pl.catalogue.apply}</Button>
+              {hasFilters ? (
+                <Button asChild variant="ghost">
+                  <Link href="/projekty">{pl.catalogue.reset}</Link>
+                </Button>
+              ) : null}
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="catalogue-category">{pl.catalogue.categoryLabel}</Label>
-            <Select id="catalogue-category" name="category" defaultValue={filters.category ?? ""}>
-              <option value="">{pl.catalogue.any}</option>
-              {CATEGORIES.map((category) => (
-                <option key={category.slug} value={category.slug}>
-                  {category.name}
-                </option>
-              ))}
-            </Select>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="catalogue-category">{pl.catalogue.categoryLabel}</Label>
+              <Select id="catalogue-category" name="category" defaultValue={filters.category ?? ""}>
+                <option value="">{pl.catalogue.any}</option>
+                {CATEGORIES.map((category) => (
+                  <option key={category.slug} value={category.slug}>
+                    {category.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="catalogue-subcategory">{pl.catalogue.subcategoryLabel}</Label>
+              <Select
+                id="catalogue-subcategory"
+                name="subcategory"
+                defaultValue={filters.subcategory ?? ""}
+              >
+                <option value="">{pl.catalogue.any}</option>
+                {CATEGORIES.map((category) => (
+                  <optgroup key={category.slug} label={category.name}>
+                    {category.subcategories.map((sub) => (
+                      <option key={sub.slug} value={sub.slug}>
+                        {sub.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </Select>
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="catalogue-audience">{pl.catalogue.audienceLabel}</Label>
+              <Select id="catalogue-audience" name="audience" defaultValue={filters.audience ?? ""}>
+                <option value="">{pl.catalogue.any}</option>
+                {AUDIENCES.map((audience) => (
+                  <option key={audience.slug} value={audience.slug}>
+                    {audience.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="catalogue-licence">{pl.catalogue.licenceLabel}</Label>
+              <Select id="catalogue-licence" name="licence" defaultValue={filters.licence ?? ""}>
+                <option value="">{pl.catalogue.any}</option>
+                {LICENCE_FILTER_KEYS.map((key) => (
+                  <option key={key} value={key}>
+                    {LICENCE_FILTERS[key].label}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="catalogue-subcategory">{pl.catalogue.subcategoryLabel}</Label>
-            <Select
-              id="catalogue-subcategory"
-              name="subcategory"
-              defaultValue={filters.subcategory ?? ""}
-            >
-              <option value="">{pl.catalogue.any}</option>
-              {CATEGORIES.map((category) => (
-                <optgroup key={category.slug} label={category.name}>
-                  {category.subcategories.map((sub) => (
-                    <option key={sub.slug} value={sub.slug}>
-                      {sub.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="catalogue-audience">{pl.catalogue.audienceLabel}</Label>
-            <Select id="catalogue-audience" name="audience" defaultValue={filters.audience ?? ""}>
-              <option value="">{pl.catalogue.any}</option>
-              {AUDIENCES.map((audience) => (
-                <option key={audience.slug} value={audience.slug}>
-                  {audience.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="catalogue-licence">{pl.catalogue.licenceLabel}</Label>
-            <Select id="catalogue-licence" name="licence" defaultValue={filters.licence ?? ""}>
-              <option value="">{pl.catalogue.any}</option>
-              {LICENCE_FILTER_KEYS.map((key) => (
-                <option key={key} value={key}>
-                  {LICENCE_FILTERS[key].label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="catalogue-mode">{pl.catalogue.modeLabel}</Label>
-            <Select id="catalogue-mode" name="mode" defaultValue={filters.mode ?? ""}>
-              <option value="">{pl.catalogue.any}</option>
-              {HANDOVER_MODES.map((mode) => (
-                <option key={mode} value={mode}>
-                  {pl.modes[mode]}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="catalogue-readiness">{pl.catalogue.readinessLabel}</Label>
-            <Select
-              id="catalogue-readiness"
-              name="readiness"
-              defaultValue={filters.readiness ?? ""}
-            >
-              <option value="">{pl.catalogue.any}</option>
-              {READINESS_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {pl.readiness[level]}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="catalogue-source">{pl.catalogue.sourceLabel}</Label>
-            <Select id="catalogue-source" name="source" defaultValue={filters.source ?? ""}>
-              <option value="">{pl.catalogue.any}</option>
-              {PROJECT_SOURCES.map((source) => (
-                <option key={source} value={source}>
-                  {pl.catalogue.sources[source]}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-4">
-            <Button type="submit">{pl.catalogue.apply}</Button>
-            {hasFilters ? (
-              <Button asChild variant="ghost">
-                <Link href="/projekty">{pl.catalogue.reset}</Link>
-              </Button>
-            ) : null}
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="catalogue-mode">{pl.catalogue.modeLabel}</Label>
+              <Select id="catalogue-mode" name="mode" defaultValue={filters.mode ?? ""}>
+                <option value="">{pl.catalogue.any}</option>
+                {HANDOVER_MODES.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {pl.modes[mode]}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="catalogue-readiness">{pl.catalogue.readinessLabel}</Label>
+              <Select
+                id="catalogue-readiness"
+                name="readiness"
+                defaultValue={filters.readiness ?? ""}
+              >
+                <option value="">{pl.catalogue.any}</option>
+                {READINESS_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {pl.readiness[level]}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="catalogue-source">{pl.catalogue.sourceLabel}</Label>
+              <Select id="catalogue-source" name="source" defaultValue={filters.source ?? ""}>
+                <option value="">{pl.catalogue.any}</option>
+                {PROJECT_SOURCES.map((source) => (
+                  <option key={source} value={source}>
+                    {pl.catalogue.sources[source]}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
         </form>
       </div>

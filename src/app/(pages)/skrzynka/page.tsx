@@ -153,14 +153,14 @@ export default async function InboxPage(props: PageProps<"/skrzynka">) {
           </Button>
         </div>
         {projects.length === 0 ? (
-          <div className="pt-20">
+          <div className="cat-clearance">
             <div className="glass has-cat rounded-2xl p-6 text-muted-foreground">
               <PerchedCat name="boss" />
               <p>{pl.inbox.myProjectsEmpty}</p>
             </div>
           </div>
         ) : (
-          <div className="pt-24">
+          <div className="cat-clearance">
             <ul className="grid gap-6 md:grid-cols-2">
               {projects.map((project, index) => (
                 <li key={project.id}>
